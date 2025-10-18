@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     # Database
     database_url: str = "postgresql+asyncpg://postgres:postgres@127.0.0.1:5433/luppa"
     
+    # OpenAI
+    openai_api_key: str = "sk-your-openai-api-key-here"  # Configure in .env
+    openai_model: str = "gpt-4o-mini"  # or 'gpt-4o', 'gpt-4-turbo'
+    whisper_model: str = "whisper-1"
+    
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

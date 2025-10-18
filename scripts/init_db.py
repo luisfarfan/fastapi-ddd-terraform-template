@@ -7,7 +7,6 @@ from decimal import Decimal
 from passlib.context import CryptContext
 
 from luppa.db.models import (
-    Category,
     Expense,
     Merchant,
     PaymentMethod,
@@ -15,6 +14,7 @@ from luppa.db.models import (
     User,
 )
 from luppa.db.session import async_session_maker
+from scripts.seed_categories import seed_categories_for_user
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -36,62 +36,49 @@ async def init_sample_data() -> None:
         
         print(f"Created user: {user.email}")
         
-        # Create categories
-        print("Creating categories...")
-        food_category = Category(
-            user_id=user.id,
-            name="Comida",
-            kind="expense",
-            color="#FF6B6B",
-            icon="🍽️",
-        )
-        transport_category = Category(
-            user_id=user.id,
-            name="Transporte",
-            kind="expense",
-            color="#4ECDC4",
-            icon="🚗",
-        )
-        entertainment_category = Category(
-            user_id=user.id,
-            name="Entretenimiento",
-            kind="expense",
-            color="#95E1D3",
-            icon="🎮",
-        )
-        income_category = Category(
-            user_id=user.id,
-            name="Salario",
-            kind="income",
-            color="#38A169",
-            icon="💰",
-        )
+        # Commit user first so we can use the ID
+        await session.commit()
+        await session.refresh(user)
+    
+    # Seed categories using the dedicated script
+    print("\nSeeding categories and aliases...")
+    await seed_categories_for_user(str(user.id))
+    
+    # Continue with rest of sample data
+    async with async_session_maker() as session:
+        # Get the created categories
+        from sqlalchemy import select
+        from luppa.db.models import Category
         
-        session.add_all([food_category, transport_category, entertainment_category, income_category])
-        await session.flush()
-        
-        # Create subcategories
-        restaurant = Category(
-            user_id=user.id,
-            parent_id=food_category.id,
-            name="Restaurantes",
-            kind="expense",
-            color="#FF6B6B",
-            icon="🍴",
+        stmt = select(Category).where(
+            Category.user_id == user.id,
+            Category.name == "Comida",
         )
-        groceries = Category(
-            user_id=user.id,
-            parent_id=food_category.id,
-            name="Supermercado",
-            kind="expense",
-            color="#FF6B6B",
-            icon="🛒",
+        result = await session.execute(stmt)
+        food_category = result.scalar_one()
+        
+        stmt = select(Category).where(
+            Category.user_id == user.id,
+            Category.parent_id == food_category.id,
+            Category.name == "Restaurantes",
         )
+        result = await session.execute(stmt)
+        restaurant = result.scalar_one_or_none()
         
-        session.add_all([restaurant, groceries])
-        await session.flush()
+        stmt = select(Category).where(
+            Category.user_id == user.id,
+            Category.parent_id == food_category.id,
+            Category.name == "Supermercado",
+        )
+        result = await session.execute(stmt)
+        groceries = result.scalar_one_or_none()
         
-        print(f"Created {6} categories")
+        stmt = select(Category).where(
+            Category.user_id == user.id,
+            Category.name.in_(["Ingresos", "Salario"]),
+        )
+        result = await session.execute(stmt)
+        income_category = result.scalar_one_or_none()
         
         # Create tags
         print("Creating tags...")

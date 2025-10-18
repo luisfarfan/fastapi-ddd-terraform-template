@@ -15,6 +15,7 @@ from luppa.db.base import Base
 
 # Import all models to ensure they're registered with Base
 from luppa.db.models import (  # noqa: F401
+    AudioMessage,
     Category,
     CategoryAlias,
     Expense,

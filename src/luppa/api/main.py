@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from luppa.api.routes import auth, health, items, users
+from luppa.api.routes import auth, expenses, health, items, merchants, users
 
 app = FastAPI(
     title="Luppa API",
@@ -26,6 +26,8 @@ app.add_middleware(
 app.include_router(health.router, prefix="/api/v1", tags=["health"])
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["authentication"])
 app.include_router(users.router, prefix="/api/v1/users", tags=["users"])
+app.include_router(expenses.router, prefix="/api/v1/expenses", tags=["expenses"])
+app.include_router(merchants.router, prefix="/api/v1/merchants", tags=["merchants"])
 app.include_router(items.router, prefix="/api/v1", tags=["items"])
 
 

@@ -69,6 +69,11 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+    audio_messages: Mapped[list["AudioMessage"]] = relationship(
+        "AudioMessage",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
     
     def __repr__(self) -> str:
         """String representation."""
@@ -113,6 +118,7 @@ class UserSession(Base):
 
 
 # Import to avoid circular dependencies
+from luppa.db.models.audio_message import AudioMessage  # noqa: E402
 from luppa.db.models.category import Category, CategoryAlias  # noqa: E402
 from luppa.db.models.expense import Expense  # noqa: E402
 from luppa.db.models.merchant import Merchant  # noqa: E402

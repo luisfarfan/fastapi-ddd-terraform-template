@@ -72,6 +72,7 @@ class Expense(Base):
         index=True,
     )
     
+    
     # NLP/AI fields
     raw_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     nlp_confidence: Mapped[Decimal | None] = mapped_column(Numeric(5, 4), nullable=True)
@@ -108,6 +109,11 @@ class Expense(Base):
         back_populates="expenses",
         viewonly=True,
     )
+    audio_messages: Mapped[list["AudioMessage"]] = relationship(
+        "AudioMessage",
+        back_populates="expense",
+        foreign_keys="AudioMessage.expense_id",
+    )
     
     def __repr__(self) -> str:
         """String representation."""
@@ -140,6 +146,7 @@ class ExpenseTag(Base):
 
 
 # Import to avoid circular dependencies
+from luppa.db.models.audio_message import AudioMessage  # noqa: E402
 from luppa.db.models.category import Category  # noqa: E402
 from luppa.db.models.merchant import Merchant  # noqa: E402
 from luppa.db.models.payment_method import PaymentMethod  # noqa: E402

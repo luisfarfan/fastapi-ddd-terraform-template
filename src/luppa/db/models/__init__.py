@@ -1,5 +1,6 @@
 """Database models."""
 
+from luppa.db.models.audio_message import AudioMessage
 from luppa.db.models.category import Category, CategoryAlias
 from luppa.db.models.expense import Expense, ExpenseTag
 from luppa.db.models.merchant import Merchant
@@ -17,5 +18,6 @@ __all__ = [
     "Merchant",
     "Expense",
     "ExpenseTag",
+    "AudioMessage",
 ]
 
