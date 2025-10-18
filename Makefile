@@ -1,0 +1,76 @@
+.PHONY: install test lint format type-check clean run help
+
+help: ## Show this help message
+	@echo 'Usage: make [target]'
+	@echo ''
+	@echo 'Available targets:'
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+install: ## Install dependencies
+	poetry install
+
+test: ## Run tests with coverage
+	poetry run pytest
+
+test-watch: ## Run tests in watch mode
+	poetry run pytest-watch
+
+lint: ## Run linting
+	poetry run ruff check .
+
+format: ## Format code with black
+	poetry run black .
+	poetry run ruff check --fix .
+
+type-check: ## Run type checking
+	poetry run mypy src/
+
+clean: ## Clean up generated files
+	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name ".mypy_cache" -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name ".ruff_cache" -exec rm -rf {} + 2>/dev/null || true
+	find . -type f -name "*.pyc" -delete
+	find . -type d -name "htmlcov" -exec rm -rf {} + 2>/dev/null || true
+	rm -f .coverage
+
+run: ## Run the application
+	poetry run python -m luppa.main
+
+dev: ## Run FastAPI development server with hot reload
+	poetry run uvicorn luppa.api.main:app --reload --host 0.0.0.0 --port 8000
+
+serve: ## Run FastAPI production server
+	poetry run uvicorn luppa.api.main:app --host 0.0.0.0 --port 8000
+
+db-migrate: ## Create a new migration
+	poetry run alembic revision --autogenerate -m "$(msg)"
+
+db-upgrade: ## Apply migrations
+	poetry run alembic upgrade head
+
+db-downgrade: ## Rollback one migration
+	poetry run alembic downgrade -1
+
+db-reset: ## Reset database (downgrade all and upgrade)
+	poetry run alembic downgrade base
+	poetry run alembic upgrade head
+
+db-history: ## Show migration history
+	poetry run alembic history
+
+db-current: ## Show current migration
+	poetry run alembic current
+
+db-init: ## Initialize database with sample data
+	poetry run python scripts/init_db.py
+
+pre-commit: ## Install pre-commit hooks
+	poetry run pre-commit install
+
+pre-commit-run: ## Run pre-commit on all files
+	poetry run pre-commit run --all-files
+
+all: format lint type-check test ## Run all checks
+
