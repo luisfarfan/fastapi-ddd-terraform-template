@@ -37,3 +37,4 @@ async def root() -> dict[str, str]:
     """Root endpoint."""
     return {"message": "Welcome to Luppa API", "docs": "/docs"}
 
+
