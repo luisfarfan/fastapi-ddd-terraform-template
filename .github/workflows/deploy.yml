@@ -1,0 +1,94 @@
+name: Deploy to AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:  # Permite ejecutar manualmente desde GitHub
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/luppa-dev-key.pem
+          chmod 600 ~/.ssh/luppa-dev-key.pem
+          ssh-keyscan -H ${{ secrets.EC2_IP }} >> ~/.ssh/known_hosts
+
+      - name: Sync code to EC2
+        env:
+          EC2_IP: ${{ secrets.EC2_IP }}
+        run: |
+          rsync -avz --delete \
+            --exclude='.venv' \
+            --exclude='__pycache__' \
+            --exclude='*.pyc' \
+            --exclude='.pytest_cache' \
+            --exclude='postgres_data' \
+            --exclude='pgadmin_data' \
+            --exclude='.git' \
+            --exclude='.DS_Store' \
+            --exclude='*.tfstate' \
+            --exclude='.terraform' \
+            --exclude='htmlcov' \
+            --exclude='.env' \
+            -e "ssh -i ~/.ssh/luppa-dev-key.pem -o StrictHostKeyChecking=no" \
+            ./ ubuntu@$EC2_IP:/opt/luppa/
+
+      - name: Build and restart API
+        env:
+          EC2_IP: ${{ secrets.EC2_IP }}
+        run: |
+          ssh -i ~/.ssh/luppa-dev-key.pem -o StrictHostKeyChecking=no ubuntu@$EC2_IP << 'EOF'
+            cd /opt/luppa
+
+            # Build nueva imagen
+            sudo docker build -t luppa:latest .
+
+            # Parar contenedor anterior
+            sudo docker stop luppa-api 2>/dev/null || true
+            sudo docker rm luppa-api 2>/dev/null || true
+
+            # Iniciar nuevo contenedor
+            sudo docker run -d \
+              --name luppa-api \
+              --restart always \
+              -p 8000:8000 \
+              --env-file .env \
+              --network host \
+              --env PYTHONPATH=/app/src \
+              luppa:latest
+
+            echo "✅ Deploy completado"
+          EOF
+
+      - name: Wait for API to start
+        run: sleep 10
+
+      - name: Health check
+        env:
+          API_URL: ${{ secrets.API_URL }}
+        run: |
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" $API_URL/api/v1/health)
+          if [ "$RESPONSE" = "200" ]; then
+            echo "✅ API is healthy (HTTP $RESPONSE)"
+          else
+            echo "❌ API health check failed (HTTP $RESPONSE)"
+            exit 1
+          fi
+
+      - name: Notify success
+        if: success()
+        run: |
+          echo "🎉 Deployment successful!"
+          echo "API: ${{ secrets.API_URL }}"
+          echo "Docs: ${{ secrets.API_URL }}/docs"
+
