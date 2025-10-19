@@ -11,7 +11,7 @@ class Settings(BaseSettings):
 
     # API Settings
     api_title: str = "Luppa API"
-    api_version: str = "0.1.0"
+    api_version: str = "1.0.0"  # Semantic versioning (updated via releases)
     debug: bool = False
 
     # Server Settings

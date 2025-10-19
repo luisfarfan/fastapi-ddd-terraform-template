@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "luppa"
-version = "0.1.0"
-description = "A Python project"
+version = "1.0.0"
+description = "Personal Finance API with AI - ChatGPT integration for expense tracking"
 authors = ["Your Name <you@example.com>"]
 readme = "README.md"
 packages = [{include = "luppa", from = "src"}]
