@@ -11,23 +11,23 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0  # Fetch all history for changelog
-      
+
       - name: Get tag name
         id: tag
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-      
+
       - name: Generate changelog
         id: changelog
         run: |
           # Get previous tag
           PREVIOUS_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
-          
+
           if [ -z "$PREVIOUS_TAG" ]; then
             # First release, get all commits
             CHANGELOG=$(git log --pretty=format:"- %s (%h)" --no-merges)
@@ -35,15 +35,15 @@ jobs:
             # Get commits since last tag
             CHANGELOG=$(git log ${PREVIOUS_TAG}..HEAD --pretty=format:"- %s (%h)" --no-merges)
           fi
-          
+
           # Save to file
           echo "$CHANGELOG" > CHANGELOG.txt
-          
+
           # Also save for GitHub output (escape newlines)
           echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
           echo "$CHANGELOG" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
-      
+
       - name: Create GitHub Release
         uses: actions/create-release@v1
         env:
@@ -53,33 +53,33 @@ jobs:
           release_name: Release ${{ steps.tag.outputs.VERSION }}
           body: |
             ## 🚀 What's Changed
-            
+
             ${{ steps.changelog.outputs.CHANGELOG }}
-            
+
             ---
-            
+
             ## 📦 Deployment
-            
+
             - **API URL:** https://luppaapi.duckdns.org
             - **Documentation:** https://luppaapi.duckdns.org/docs
             - **Build:** Automatically deployed to AWS EC2
-            
+
             ## 🔧 Installation
-            
+
             ```bash
             # Clone the repository
             git clone https://github.com/luisfarfan/luppa-api.git
             cd luppa-api
-            
+
             # Checkout this version
             git checkout ${{ steps.tag.outputs.VERSION }}
-            
+
             # Install dependencies
             poetry install
             ```
           draft: false
           prerelease: false
-      
+
       - name: Notify deployment
         run: |
           echo "✅ Release ${{ steps.tag.outputs.VERSION }} created!"

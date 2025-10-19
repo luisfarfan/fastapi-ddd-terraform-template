@@ -35,7 +35,7 @@ def get_git_branch() -> str:
 @router.get("/version")
 async def get_version() -> dict[str, str]:
     """Get API version and build information.
-    
+
     Returns:
         Version information including semantic version, git commit, and build time.
     """

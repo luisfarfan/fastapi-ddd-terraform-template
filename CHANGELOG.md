@@ -24,61 +24,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - PostgreSQL database with SQLAlchemy 2.0
   - JWT authentication
   - User management (CRUD)
-  
+
 - **Expense Management:**
   - Create expenses from natural language text
   - ChatGPT integration for data extraction
   - Support for Peruvian slang ("lucas", "palos", "verdes")
   - Mobile-optimized API endpoints
-  
+
 - **Categories:**
   - 67 global categories with 4 levels of hierarchy
   - 270 Spanish aliases for intelligent matching
   - Recursive category model
   - Hybrid system (global + user-specific)
-  
+
 - **Currencies:**
   - 6 currencies supported (PEN, USD, EUR, CLP, ARS, BRL)
   - Peruvian slang detection
   - Keywords table for intelligent matching
-  
+
 - **Merchants:**
   - Auto-creation from text
   - Normalized names for deduplication
   - Statistics (total spent, visit count, etc.)
-  
+
 - **Caching:**
   - Redis integration
   - Category cache (1h TTL)
   - Currency cache (1h TTL)
   - 90% faster response on cached requests
   - 40% reduction in OpenAI API costs
-  
+
 - **AI/NLP:**
   - Dynamic prompt generation from DB/Redis
   - Peruvian market context
   - 92% confidence in expense extraction
   - Temperature optimization (0.1 for precision)
-  
+
 - **Mobile API:**
   - Paginated expense listing with filters
   - Dashboard statistics endpoint
   - Detailed expense view
   - Optimized responses for mobile apps
-  
+
 - **Infrastructure:**
   - Terraform modules for AWS (VPC, EC2, RDS)
   - AWS Free Tier optimized (~$1-3/month)
   - HTTPS with Let's Encrypt
   - DuckDNS integration
   - Docker containerization
-  
+
 - **CI/CD:**
   - GitHub Actions workflows
   - Automatic deployment on code changes
   - Path filtering (skip docs/terraform)
   - Health check validation
-  
+
 - **Documentation:**
   - 30+ documentation files
   - Organized in logical folders
