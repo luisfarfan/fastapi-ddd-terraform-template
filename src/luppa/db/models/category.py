@@ -13,19 +13,19 @@ from luppa.db.base import Base
 
 class Category(Base):
     """Category model for expense categorization."""
-    
+
     __tablename__ = "categories"
-    
+
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
         default=uuid.uuid4,
         server_default=text("gen_random_uuid()"),
     )
-    user_id: Mapped[uuid.UUID] = mapped_column(
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,  # NULL = global category
         index=True,
     )
     parent_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -44,9 +44,9 @@ class Category(Base):
         default=datetime.utcnow,
         server_default=text("CURRENT_TIMESTAMP"),
     )
-    
+
     # Relationships
-    user: Mapped["User"] = relationship(
+    user: Mapped["User | None"] = relationship(
         "User",
         back_populates="categories",
         foreign_keys=[user_id],
@@ -70,7 +70,7 @@ class Category(Base):
         "Expense",
         back_populates="category",
     )
-    
+
     def __repr__(self) -> str:
         """String representation."""
         return f"<Category(id={self.id}, name={self.name}, kind={self.kind})>"
@@ -78,9 +78,9 @@ class Category(Base):
 
 class CategoryAlias(Base):
     """Category alias for flexible categorization."""
-    
+
     __tablename__ = "category_aliases"
-    
+
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
@@ -106,11 +106,11 @@ class CategoryAlias(Base):
         default=datetime.utcnow,
         server_default=text("CURRENT_TIMESTAMP"),
     )
-    
+
     # Relationships
     user: Mapped["User | None"] = relationship("User", back_populates="category_aliases")
     category: Mapped["Category"] = relationship("Category", back_populates="aliases")
-    
+
     def __repr__(self) -> str:
         """String representation."""
         return f"<CategoryAlias(id={self.id}, alias={self.alias})>"

@@ -13,9 +13,9 @@ from luppa.db.base import Base
 
 class Expense(Base):
     """Expense model for tracking user expenses."""
-    
+
     __tablename__ = "expenses"
-    
+
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
@@ -46,23 +46,30 @@ class Expense(Base):
         nullable=True,
         index=True,
     )
-    
+
     # Amount is negative for expenses, positive for income
     amount: Mapped[Decimal] = mapped_column(
         Numeric(14, 2),
         nullable=False,
     )
-    currency: Mapped[str] = mapped_column(Text, nullable=False, default="USD")
+    # Currency code (e.g., "PEN", "USD", "EUR")
+    currency: Mapped[str] = mapped_column(Text, nullable=False, default="PEN")
+    currency_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("currencies.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     spent_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False, index=True)
-    
+
     title: Mapped[str | None] = mapped_column(Text, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     photo_url: Mapped[str | None] = mapped_column(Text, nullable=True)
-    
+
     # Geolocation
     geo_lat: Mapped[Decimal | None] = mapped_column(Numeric(10, 8), nullable=True)
     geo_lng: Mapped[Decimal | None] = mapped_column(Numeric(11, 8), nullable=True)
-    
+
     # Source tracking (e.g., 'whatsapp', 'manual', 'api')
     source: Mapped[str | None] = mapped_column(Text, nullable=True)
     source_message_id: Mapped[str | None] = mapped_column(
@@ -71,8 +78,8 @@ class Expense(Base):
         unique=True,
         index=True,
     )
-    
-    
+
+
     # NLP/AI fields
     raw_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     nlp_confidence: Mapped[Decimal | None] = mapped_column(Numeric(5, 4), nullable=True)
@@ -81,7 +88,7 @@ class Expense(Base):
         default=False,
         server_default=text("false"),
     )
-    
+
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True),
         nullable=False,
@@ -89,7 +96,7 @@ class Expense(Base):
         server_default=text("CURRENT_TIMESTAMP"),
         index=True,
     )
-    
+
     # Relationships
     user: Mapped["User"] = relationship("User", back_populates="expenses")
     category: Mapped["Category | None"] = relationship("Category", back_populates="expenses")
@@ -98,6 +105,7 @@ class Expense(Base):
         back_populates="expenses",
     )
     merchant: Mapped["Merchant | None"] = relationship("Merchant", back_populates="expenses")
+    currency_obj: Mapped["Currency | None"] = relationship("Currency", back_populates="expenses")
     expense_tags: Mapped[list["ExpenseTag"]] = relationship(
         "ExpenseTag",
         back_populates="expense",
@@ -114,7 +122,7 @@ class Expense(Base):
         back_populates="expense",
         foreign_keys="AudioMessage.expense_id",
     )
-    
+
     def __repr__(self) -> str:
         """String representation."""
         return f"<Expense(id={self.id}, amount={self.amount}, spent_at={self.spent_at})>"
@@ -122,9 +130,9 @@ class Expense(Base):
 
 class ExpenseTag(Base):
     """Association table for many-to-many relationship between expenses and tags."""
-    
+
     __tablename__ = "expense_tags"
-    
+
     expense_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("expenses.id", ondelete="CASCADE"),
@@ -135,11 +143,11 @@ class ExpenseTag(Base):
         ForeignKey("tags.id", ondelete="CASCADE"),
         primary_key=True,
     )
-    
+
     # Relationships
     expense: Mapped["Expense"] = relationship("Expense", back_populates="expense_tags")
     tag: Mapped["Tag"] = relationship("Tag", back_populates="expense_tags")
-    
+
     def __repr__(self) -> str:
         """String representation."""
         return f"<ExpenseTag(expense_id={self.expense_id}, tag_id={self.tag_id})>"
@@ -148,6 +156,7 @@ class ExpenseTag(Base):
 # Import to avoid circular dependencies
 from luppa.db.models.audio_message import AudioMessage  # noqa: E402
 from luppa.db.models.category import Category  # noqa: E402
+from luppa.db.models.currency import Currency  # noqa: E402
 from luppa.db.models.merchant import Merchant  # noqa: E402
 from luppa.db.models.payment_method import PaymentMethod  # noqa: E402
 from luppa.db.models.tag import Tag  # noqa: E402

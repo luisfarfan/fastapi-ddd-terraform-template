@@ -66,6 +66,12 @@ db-current: ## Show current migration
 db-init: ## Initialize database with sample data
 	poetry run python scripts/init_db.py
 
+db-seed-categories: ## Seed global categories (run once for all users)
+	poetry run python scripts/seed_global_categories.py
+
+db-seed-currencies: ## Seed supported currencies (PEN, USD, EUR, etc.)
+	poetry run python scripts/seed_currencies.py
+
 pre-commit: ## Install pre-commit hooks
 	poetry run pre-commit install
 

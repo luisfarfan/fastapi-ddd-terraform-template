@@ -1,20 +1,31 @@
 """Expense endpoints."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+import math
+import uuid
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from luppa.api.deps import CurrentUser
 from luppa.api.schemas.expense import (
     CategoryInfo,
+    ExpenseDetailResponse,
+    ExpenseFilters,
     ExpenseFromText,
+    ExpenseListItem,
+    ExpenseListResponse,
     ExpenseResponse,
+    ExpenseStats,
     GPTExtractionResponse,
     MerchantInfo,
+    PaymentMethodInfo,
 )
 from luppa.db import get_db
-from luppa.db.models import Category
+from luppa.db.models import Category, Expense, Merchant, PaymentMethod
 from luppa.services.expense_service import create_expense_from_gpt_data
 from luppa.services.openai_service import extract_expense_data_from_text
 
@@ -58,8 +69,8 @@ async def create_expense_from_text(
         - Expense with all data linked
     """
     try:
-        # Step 1: Extract data using ChatGPT
-        gpt_data = await extract_expense_data_from_text(data.text, current_user.email)
+        # Step 1: Extract data using ChatGPT (pass db for category cache)
+        gpt_data = await extract_expense_data_from_text(data.text, current_user.email, db)
 
         # Check for errors
         if "error" in gpt_data:

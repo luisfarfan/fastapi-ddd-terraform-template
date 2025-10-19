@@ -2,6 +2,7 @@
 
 from luppa.db.models.audio_message import AudioMessage
 from luppa.db.models.category import Category, CategoryAlias
+from luppa.db.models.currency import Currency
 from luppa.db.models.expense import Expense, ExpenseTag
 from luppa.db.models.merchant import Merchant
 from luppa.db.models.payment_method import PaymentMethod
@@ -13,6 +14,7 @@ __all__ = [
     "UserSession",
     "Category",
     "CategoryAlias",
+    "Currency",
     "Tag",
     "PaymentMethod",
     "Merchant",
