@@ -24,34 +24,9 @@ resource "aws_db_subnet_group" "main" {
 # ============================================================
 # PARAMETER GROUP
 # ============================================================
-# Configuración personalizada para PostgreSQL
-resource "aws_db_parameter_group" "postgres" {
-  name   = "${var.project_name}-${var.environment}-postgres-params"
-  family = "postgres16" # PostgreSQL 16
-
-  # Habilitar extensión citext (para emails case-insensitive)
-  # NOTA: Se activa con CREATE EXTENSION después
-
-  # Optimizaciones básicas
-  parameter {
-    name  = "shared_preload_libraries"
-    value = "pg_stat_statements"
-  }
-
-  parameter {
-    name  = "log_statement"
-    value = "all" # Log todas las queries (útil para dev)
-  }
-
-  parameter {
-    name  = "log_min_duration_statement"
-    value = "1000" # Log queries que toman más de 1s
-  }
-
-  tags = {
-    Name = "${var.project_name}-${var.environment}-postgres-params"
-  }
-}
+# Usamos el parameter group por defecto de RDS PostgreSQL 16
+# Para MVP es suficiente, después podemos customizar si es necesario
+# NOTA: Si necesitas parámetros custom, crealos con apply_method = "pending-reboot"
 
 # ============================================================
 # RDS INSTANCE - PostgreSQL
@@ -82,8 +57,8 @@ resource "aws_db_instance" "postgres" {
   vpc_security_group_ids = [var.rds_security_group_id]
   publicly_accessible    = false # Solo accesible desde VPC (más seguro)
 
-  # Parameter Group
-  parameter_group_name = aws_db_parameter_group.postgres.name
+  # Parameter Group (usamos default de RDS por ahora)
+  # parameter_group_name = aws_db_parameter_group.postgres.name
 
   # Backups
   backup_retention_period = 7             # Días de retención (7 días gratis)
@@ -99,7 +74,7 @@ resource "aws_db_instance" "postgres" {
 
   # Monitoring
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
-  monitoring_interval             = 60 # Segundos (0 para deshabilitar)
+  monitoring_interval             = 0 # Deshabilitado (requiere IAM role)
 
   # Performance Insights (Free Tier: 7 días gratis)
   performance_insights_enabled          = true
