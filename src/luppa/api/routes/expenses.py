@@ -78,6 +78,18 @@ async def create_expense_from_text(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=f"Error processing text: {gpt_data['error']}",
             )
+        
+        # Check if the text is a valid expense
+        if not gpt_data.get("is_valid_expense", True):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail={
+                    "message": "El texto no describe un gasto o ingreso válido",
+                    "reason": gpt_data.get("reason", "Texto no relacionado con finanzas"),
+                    "suggestion": "Intenta describir un gasto, por ejemplo: 'Hoy comí en un restaurante, 50 soles'",
+                    "raw_text": data.text,
+                },
+            )
 
         # Step 2: Create expense (this handles merchant and category creation)
         expense = await create_expense_from_gpt_data(db, current_user.id, gpt_data)

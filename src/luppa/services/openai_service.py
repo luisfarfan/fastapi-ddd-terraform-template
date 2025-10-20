@@ -105,19 +105,33 @@ MERCHANTS COMUNES (Perú):
 
 {categories_section}
 
-REGLAS DE EXTRACCIÓN:
-1. amount: SIEMPRE número positivo (sin símbolos)
-2. currency: Código ISO según las monedas listadas arriba
-3. merchant.display_name: Como aparece en texto (con mayúsculas)
-4. merchant.normalized_name: minúsculas, sin tildes/símbolos
-5. category: SOLO nombre principal de la categoría
-6. date: ISO format "YYYY-MM-DD" si menciona, sino null
-7. confidence: 0.0 a 1.0 (qué tan seguro estás)
-8. payment_method: Solo si menciona ("efectivo", "tarjeta", "transferencia")
-9. notes: Detalles específicos (tipo de comida, descripción)
+VALIDACIÓN IMPORTANTE:
+Si el texto NO es un gasto/ingreso (ej: "hola", "cómo estás", preguntas, saludos):
+  → Retornar: {{"is_valid_expense": false, "reason": "texto no relacionado con gastos"}}
 
-FORMATO JSON (SIN texto adicional):
+REGLAS DE EXTRACCIÓN (solo si ES un gasto válido):
+1. is_valid_expense: true si es gasto/ingreso, false si no
+2. amount: SIEMPRE número positivo (sin símbolos)
+3. currency: Código ISO según las monedas listadas arriba
+4. merchant.display_name: Como aparece en texto (con mayúsculas)
+5. merchant.normalized_name: minúsculas, sin tildes/símbolos
+6. category: SOLO nombre principal de la categoría
+7. date: ISO format "YYYY-MM-DD" si menciona, sino null
+8. confidence: 0.0 a 1.0 (qué tan seguro estás)
+9. payment_method: Solo si menciona ("efectivo", "tarjeta", "transferencia")
+10. notes: Detalles específicos (tipo de comida, descripción)
+
+FORMATOS DE RESPUESTA:
+
+A) Si NO es un gasto válido:
 {{
+  "is_valid_expense": false,
+  "reason": "El texto no describe un gasto o ingreso"
+}}
+
+B) Si SÍ es un gasto válido:
+{{
+  "is_valid_expense": true,
   "description": "Descripción corta y clara",
   "amount": 50.00,
   "currency": "PEN",
@@ -133,7 +147,7 @@ FORMATO JSON (SIN texto adicional):
   "tags": []
 }}
 
-Responde SOLO con JSON válido."""
+Responde SOLO con JSON válido (formato A o B según corresponda)."""
 
     try:
         response = await client.chat.completions.create(
