@@ -7,6 +7,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from luppa.api.schemas.setup import SetupMetadata
+
 
 class ExpenseFromText(BaseModel):
     """Schema for creating expense from natural language text."""
@@ -64,6 +66,18 @@ class ExpenseResponse(BaseModel):
     # Metadata
     source: str | None
     created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ExpenseCreateResponse(BaseModel):
+    """Response when creating an expense (includes cache invalidation info)."""
+
+    expense: ExpenseResponse
+    setup_metadata: SetupMetadata = Field(
+        ...,
+        description="Info about cache invalidation (if categories/merchants were created)",
+    )
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -209,4 +223,3 @@ class ExpenseStats(BaseModel):
 
     # Flags
     pending_review: int
-

@@ -1,8 +1,7 @@
-"""Merchant endpoints."""
+"""Merchant routes for listing and managing merchants."""
 
-import uuid
-from datetime import datetime
-from decimal import Decimal
+from typing import Annotated, Any
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
@@ -10,150 +9,169 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from luppa.api.deps import CurrentUser
 from luppa.api.schemas.merchant import (
-    Merchant,
-    MerchantCreate,
-    MerchantDetail,
-    MerchantList,
-    MerchantStats,
-    MerchantUpdate,
+    MerchantDetailResponse,
+    MerchantListResponse,
+    MerchantWithStats,
 )
 from luppa.db import get_db
-from luppa.db.models import Expense
-from luppa.db.models import Merchant as MerchantModel
+from luppa.db.models import Category, Expense, Merchant
 
-router = APIRouter()
+router = APIRouter(prefix="/merchants", tags=["merchants"])
 
 
-@router.get("", response_model=MerchantList)
+@router.get("", response_model=MerchantListResponse)
 async def list_merchants(
+    db: Annotated[AsyncSession, Depends(get_db)],
     current_user: CurrentUser,
-    db: AsyncSession = Depends(get_db),
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(50, ge=1, le=100, description="Items per page"),
-    search: str | None = Query(None, description="Search in merchant names"),
-    order_by: str = Query("name", description="Order by: name, total_spent, last_visit"),
-) -> MerchantList:
-    """List all merchants for the current user with statistics.
+    search: str | None = Query(None, description="Search merchant by name"),
+    sort_by: str = Query("expense_count", description="Sort by: expense_count, total_amount, display_name"),
+    sort_order: str = Query("desc", description="Sort order: asc, desc"),
+    limit: int = Query(100, ge=1, le=500),
+) -> MerchantListResponse:
+    """List all merchants for the current user.
 
     Args:
-        current_user: Current authenticated user.
         db: Database session.
-        page: Page number (starting from 1).
-        page_size: Number of items per page (max 100).
-        search: Optional search term for filtering merchants.
-        order_by: Field to order by (name, total_spent, last_visit).
+        current_user: Current authenticated user.
+        search: Optional search query.
+        sort_by: Field to sort by.
+        sort_order: Sort order (asc/desc).
+        limit: Maximum number of results.
 
     Returns:
-        Paginated list of merchants with statistics.
+        List of merchants with statistics.
     """
-    # Base query for merchants
-    merchants_query = select(MerchantModel).where(MerchantModel.user_id == current_user.id)
+    # Build base query for merchants with stats
+    subquery = (
+        select(
+            Merchant.id,
+            Merchant.display_name,
+            Merchant.normalized_name,
+            Merchant.created_at,
+            func.count(Expense.id).label("expense_count"),
+            func.sum(func.abs(Expense.amount)).label("total_amount"),
+            func.avg(func.abs(Expense.amount)).label("avg_amount"),
+            func.max(Expense.spent_at).label("last_expense_date"),
+        )
+        .select_from(Merchant)
+        .join(Expense, Expense.merchant_id == Merchant.id)
+        .where(
+            Merchant.user_id == current_user.id,
+            Expense.user_id == current_user.id,
+        )
+        .group_by(Merchant.id, Merchant.display_name, Merchant.normalized_name, Merchant.created_at)
+    )
 
     # Apply search filter
     if search:
-        search_term = f"%{search.lower()}%"
-        merchants_query = merchants_query.where(
-            MerchantModel.normalized_name.ilike(search_term)
+        search_lower = search.lower()
+        subquery = subquery.where(
+            (Merchant.display_name.ilike(f"%{search}%"))
+            | (Merchant.normalized_name.ilike(f"%{search_lower}%"))
         )
 
-    # Get total count
-    count_query = select(func.count()).select_from(merchants_query.subquery())
-    total_result = await db.execute(count_query)
-    total = total_result.scalar_one()
+    subquery = subquery.subquery()
 
-    # Apply ordering
-    if order_by == "name":
-        merchants_query = merchants_query.order_by(MerchantModel.display_name)
-    # For other orderings, we'll sort after getting stats
+    # Build main query
+    stmt = select(
+        subquery.c.id,
+        subquery.c.display_name,
+        subquery.c.normalized_name,
+        subquery.c.created_at,
+        subquery.c.expense_count,
+        subquery.c.total_amount,
+        subquery.c.avg_amount,
+        subquery.c.last_expense_date,
+    )
 
-    # Apply pagination
-    offset = (page - 1) * page_size
-    merchants_query = merchants_query.offset(offset).limit(page_size)
+    # Apply sorting
+    if sort_by == "expense_count":
+        order_col = subquery.c.expense_count
+    elif sort_by == "total_amount":
+        order_col = subquery.c.total_amount
+    elif sort_by == "display_name":
+        order_col = subquery.c.display_name
+    else:
+        order_col = subquery.c.expense_count
+
+    if sort_order == "asc":
+        stmt = stmt.order_by(order_col.asc())
+    else:
+        stmt = stmt.order_by(order_col.desc())
+
+    stmt = stmt.limit(limit)
 
     # Execute query
-    result = await db.execute(merchants_query)
-    merchants = result.scalars().all()
+    result = await db.execute(stmt)
+    rows = result.all()
 
-    # Get statistics for each merchant
-    merchant_details = []
+    # Get top category for each merchant
+    merchants_with_stats = []
+    for row in rows:
+        # Get top category for this merchant
+        top_category_stmt = (
+            select(Category.name, func.count(Expense.id).label("count"))
+            .select_from(Expense)
+            .join(Category, Expense.category_id == Category.id)
+            .where(
+                Expense.user_id == current_user.id,
+                Expense.merchant_id == row.id,
+            )
+            .group_by(Category.name)
+            .order_by(func.count(Expense.id).desc())
+            .limit(1)
+        )
+        top_category_result = await db.execute(top_category_stmt)
+        top_category_row = top_category_result.first()
+        top_category = top_category_row[0] if top_category_row else None
 
-    for merchant in merchants:
-        # Query expenses for this merchant
-        stats_query = select(
-            func.count(Expense.id).label("total_expenses"),
-            func.sum(Expense.amount).label("total_spent"),
-            func.avg(Expense.amount).label("avg_expense"),
-            func.max(Expense.spent_at).label("last_expense_date"),
-            func.min(Expense.spent_at).label("first_expense_date"),
-        ).where(
-            Expense.user_id == current_user.id,
-            Expense.merchant_id == merchant.id,
+        merchants_with_stats.append(
+            MerchantWithStats(
+                id=row.id,
+                display_name=row.display_name,
+                normalized_name=row.normalized_name,
+                expense_count=row.expense_count,
+                total_amount=float(row.total_amount) if row.total_amount else 0.0,
+                avg_amount=float(row.avg_amount) if row.avg_amount else 0.0,
+                last_expense_date=row.last_expense_date,
+                top_category=top_category,
+                created_at=row.created_at,
+            )
         )
 
-        stats_result = await db.execute(stats_query)
-        stats_row = stats_result.first()
+    # Get top 10 merchants
+    top_merchants = merchants_with_stats[:10]
 
-        # Build stats
-        stats = MerchantStats(
-            total_expenses=stats_row.total_expenses or 0,
-            total_spent=stats_row.total_spent or Decimal("0.00"),
-            avg_expense=stats_row.avg_expense or Decimal("0.00"),
-            last_expense_date=stats_row.last_expense_date,
-            first_expense_date=stats_row.first_expense_date,
-        )
-
-        merchant_detail = MerchantDetail(
-            id=merchant.id,
-            user_id=merchant.user_id,
-            display_name=merchant.display_name,
-            normalized_name=merchant.normalized_name,
-            created_at=merchant.created_at,
-            stats=stats,
-        )
-
-        merchant_details.append(merchant_detail)
-
-    # Apply ordering if needed
-    if order_by == "total_spent":
-        merchant_details.sort(key=lambda x: x.stats.total_spent)
-    elif order_by == "last_visit":
-        merchant_details.sort(
-            key=lambda x: x.stats.last_expense_date or datetime.min,
-            reverse=True,
-        )
-
-    return MerchantList(
-        merchants=merchant_details,
-        total=total,
-        page=page,
-        page_size=page_size,
-        has_more=(page * page_size) < total,
+    return MerchantListResponse(
+        merchants=merchants_with_stats,
+        total=len(merchants_with_stats),
+        top_merchants=top_merchants,
     )
 
 
-@router.get("/{merchant_id}", response_model=MerchantDetail)
+@router.get("/{merchant_id}", response_model=MerchantDetailResponse)
 async def get_merchant(
-    merchant_id: uuid.UUID,
+    merchant_id: UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
     current_user: CurrentUser,
-    db: AsyncSession = Depends(get_db),
-) -> MerchantDetail:
-    """Get a specific merchant with detailed statistics.
+) -> MerchantDetailResponse:
+    """Get detailed merchant information.
 
     Args:
         merchant_id: Merchant ID.
-        current_user: Current authenticated user.
         db: Database session.
+        current_user: Current authenticated user.
 
     Returns:
-        Merchant with statistics.
+        Detailed merchant information.
 
     Raises:
-        HTTPException: If merchant not found or doesn't belong to user.
+        HTTPException: If merchant not found or not accessible.
     """
     # Get merchant
-    stmt = select(MerchantModel).where(
-        MerchantModel.id == merchant_id,
-        MerchantModel.user_id == current_user.id,
+    stmt = select(Merchant).where(
+        Merchant.id == merchant_id,
+        Merchant.user_id == current_user.id,
     )
     result = await db.execute(stmt)
     merchant = result.scalar_one_or_none()
@@ -164,159 +182,85 @@ async def get_merchant(
             detail="Merchant not found",
         )
 
-    # Get statistics
-    stats_query = select(
-        func.count(Expense.id).label("total_expenses"),
-        func.sum(Expense.amount).label("total_spent"),
-        func.avg(Expense.amount).label("avg_expense"),
-        func.max(Expense.spent_at).label("last_expense_date"),
-        func.min(Expense.spent_at).label("first_expense_date"),
-    ).where(
-        Expense.user_id == current_user.id,
-        Expense.merchant_id == merchant.id,
+    # Get basic stats
+    stats_stmt = (
+        select(
+            func.count(Expense.id).label("expense_count"),
+            func.sum(func.abs(Expense.amount)).label("total_amount"),
+            func.avg(func.abs(Expense.amount)).label("avg_amount"),
+            func.max(Expense.spent_at).label("last_expense_date"),
+            func.min(Expense.spent_at).label("first_expense_date"),
+        )
+        .where(
+            Expense.user_id == current_user.id,
+            Expense.merchant_id == merchant_id,
+        )
     )
+    stats_result = await db.execute(stats_stmt)
+    stats = stats_result.one()
 
-    stats_result = await db.execute(stats_query)
-    stats_row = stats_result.first()
-
-    stats = MerchantStats(
-        total_expenses=stats_row.total_expenses or 0,
-        total_spent=stats_row.total_spent or Decimal("0.00"),
-        avg_expense=stats_row.avg_expense or Decimal("0.00"),
-        last_expense_date=stats_row.last_expense_date,
-        first_expense_date=stats_row.first_expense_date,
+    # Get top categories
+    top_categories_stmt = (
+        select(
+            Category.name,
+            func.count(Expense.id).label("count"),
+            func.sum(func.abs(Expense.amount)).label("total"),
+        )
+        .select_from(Expense)
+        .join(Category, Expense.category_id == Category.id)
+        .where(
+            Expense.user_id == current_user.id,
+            Expense.merchant_id == merchant_id,
+        )
+        .group_by(Category.name)
+        .order_by(func.count(Expense.id).desc())
+        .limit(5)
     )
+    top_categories_result = await db.execute(top_categories_stmt)
+    top_categories = [
+        {
+            "category": row.name,
+            "count": row.count,
+            "total": float(row.total) if row.total else 0.0,
+        }
+        for row in top_categories_result
+    ]
 
-    return MerchantDetail(
+    # Get monthly spending
+    monthly_spending_stmt = (
+        select(
+            func.to_char(Expense.spent_at, "YYYY-MM").label("month"),
+            func.count(Expense.id).label("count"),
+            func.sum(func.abs(Expense.amount)).label("total"),
+        )
+        .where(
+            Expense.user_id == current_user.id,
+            Expense.merchant_id == merchant_id,
+        )
+        .group_by(func.to_char(Expense.spent_at, "YYYY-MM"))
+        .order_by(func.to_char(Expense.spent_at, "YYYY-MM").desc())
+        .limit(12)
+    )
+    monthly_spending_result = await db.execute(monthly_spending_stmt)
+    monthly_spending = [
+        {
+            "month": row.month,
+            "count": row.count,
+            "total": float(row.total) if row.total else 0.0,
+        }
+        for row in monthly_spending_result
+    ]
+
+    return MerchantDetailResponse(
         id=merchant.id,
-        user_id=merchant.user_id,
         display_name=merchant.display_name,
         normalized_name=merchant.normalized_name,
+        expense_count=stats.expense_count,
+        total_amount=float(stats.total_amount) if stats.total_amount else 0.0,
+        avg_amount=float(stats.avg_amount) if stats.avg_amount else 0.0,
+        last_expense_date=stats.last_expense_date,
+        first_expense_date=stats.first_expense_date,
+        top_categories=top_categories,
+        monthly_spending=monthly_spending,
         created_at=merchant.created_at,
-        stats=stats,
     )
-
-
-@router.post("", response_model=Merchant, status_code=status.HTTP_201_CREATED)
-async def create_merchant(
-    merchant_data: MerchantCreate,
-    current_user: CurrentUser,
-    db: AsyncSession = Depends(get_db),
-) -> MerchantModel:
-    """Create a new merchant manually.
-
-    Args:
-        merchant_data: Merchant data.
-        current_user: Current authenticated user.
-        db: Database session.
-
-    Returns:
-        Created merchant.
-
-    Raises:
-        HTTPException: If merchant with same normalized_name already exists.
-    """
-    # Check if already exists
-    stmt = select(MerchantModel).where(
-        MerchantModel.user_id == current_user.id,
-        MerchantModel.normalized_name == merchant_data.normalized_name,
-    )
-    result = await db.execute(stmt)
-    existing = result.scalar_one_or_none()
-
-    if existing:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Merchant with this normalized name already exists",
-        )
-
-    merchant = MerchantModel(
-        user_id=current_user.id,
-        display_name=merchant_data.display_name,
-        normalized_name=merchant_data.normalized_name,
-    )
-
-    db.add(merchant)
-    await db.commit()
-    await db.refresh(merchant)
-
-    return merchant
-
-
-@router.put("/{merchant_id}", response_model=Merchant)
-async def update_merchant(
-    merchant_id: uuid.UUID,
-    merchant_data: MerchantUpdate,
-    current_user: CurrentUser,
-    db: AsyncSession = Depends(get_db),
-) -> MerchantModel:
-    """Update a merchant.
-
-    Args:
-        merchant_id: Merchant ID.
-        merchant_data: Updated merchant data.
-        current_user: Current authenticated user.
-        db: Database session.
-
-    Returns:
-        Updated merchant.
-
-    Raises:
-        HTTPException: If merchant not found.
-    """
-    stmt = select(MerchantModel).where(
-        MerchantModel.id == merchant_id,
-        MerchantModel.user_id == current_user.id,
-    )
-    result = await db.execute(stmt)
-    merchant = result.scalar_one_or_none()
-
-    if not merchant:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Merchant not found",
-        )
-
-    # Update fields
-    update_data = merchant_data.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(merchant, field, value)
-
-    await db.commit()
-    await db.refresh(merchant)
-
-    return merchant
-
-
-@router.delete("/{merchant_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_merchant(
-    merchant_id: uuid.UUID,
-    current_user: CurrentUser,
-    db: AsyncSession = Depends(get_db),
-) -> None:
-    """Delete a merchant.
-
-    Args:
-        merchant_id: Merchant ID.
-        current_user: Current authenticated user.
-        db: Database session.
-
-    Raises:
-        HTTPException: If merchant not found.
-    """
-    stmt = select(MerchantModel).where(
-        MerchantModel.id == merchant_id,
-        MerchantModel.user_id == current_user.id,
-    )
-    result = await db.execute(stmt)
-    merchant = result.scalar_one_or_none()
-
-    if not merchant:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Merchant not found",
-        )
-
-    await db.delete(merchant)
-    await db.commit()
-

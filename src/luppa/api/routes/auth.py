@@ -1,16 +1,17 @@
-"""Authentication endpoints."""
+"""Authentication endpoints - Clean Architecture."""
 
-import secrets
-import uuid
-from datetime import UTC, datetime, timedelta
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from jose import JWTError
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from luppa.api.schemas.user import Token, User, UserCreate, UserLogin
 from luppa.api.deps import CurrentUser
-from luppa.api.schemas.user import Token, TokenRefresh, User, UserCreate, UserLogin
+from luppa.application.dtos.user_dto import LoginUserInput, RegisterUserInput
+from luppa.application.use_cases.login_user import LoginUser
+from luppa.application.use_cases.logout_user import LogoutUser
+from luppa.application.use_cases.refresh_access_token import RefreshAccessToken
+from luppa.application.use_cases.register_user import RegisterUser
 from luppa.core.security import (
     create_access_token,
     create_refresh_token,
@@ -19,193 +20,270 @@ from luppa.core.security import (
     verify_password,
 )
 from luppa.db import get_db
-from luppa.db.models import User as UserModel
-from luppa.db.models import UserSession
+from luppa.infrastructure.persistence.repositories.user_repository_impl import (
+    UserRepositoryImpl,
+)
 
 router = APIRouter()
+
+
+# ========================================
+# Dependency Injection for Use Cases
+# ========================================
+
+
+def get_register_user_use_case(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> RegisterUser:
+    """Inject RegisterUser use case."""
+    user_repo = UserRepositoryImpl(db)
+
+    # Password hasher wrapper
+    class PasswordHasher:
+        @staticmethod
+        def hash(password: str) -> str:
+            return get_password_hash(password)
+
+    return RegisterUser(
+        user_repo=user_repo,
+        password_hasher=PasswordHasher(),
+    )
+
+
+def get_login_user_use_case(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> LoginUser:
+    """Inject LoginUser use case."""
+    user_repo = UserRepositoryImpl(db)
+
+    # Password verifier wrapper
+    class PasswordVerifier:
+        @staticmethod
+        def verify(plain_password: str, hashed_password: str) -> bool:
+            return verify_password(plain_password, hashed_password)
+
+    # Token generator wrapper
+    class TokenGenerator:
+        @staticmethod
+        def create_access_token(data: dict) -> str:
+            return create_access_token(data)
+
+        @staticmethod
+        def create_refresh_token(data: dict) -> str:
+            return create_refresh_token(data)
+
+    return LoginUser(
+        user_repo=user_repo,
+        password_verifier=PasswordVerifier(),
+        token_generator=TokenGenerator(),
+    )
+
+
+def get_refresh_token_use_case(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> RefreshAccessToken:
+    """Inject RefreshAccessToken use case."""
+    user_repo = UserRepositoryImpl(db)
+
+    class TokenGenerator:
+        @staticmethod
+        def create_access_token(data: dict) -> str:
+            return create_access_token(data)
+
+    class TokenDecoder:
+        @staticmethod
+        def decode(token: str) -> dict:
+            return decode_token(token)
+
+    return RefreshAccessToken(
+        user_repo=user_repo,
+        token_generator=TokenGenerator(),
+        token_decoder=TokenDecoder(),
+    )
+
+
+def get_logout_user_use_case(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> LogoutUser:
+    """Inject LogoutUser use case."""
+    user_repo = UserRepositoryImpl(db)
+    return LogoutUser(user_repo=user_repo)
+
+
+# ========================================
+# Endpoints
+# ========================================
 
 
 @router.post("/register", response_model=User, status_code=status.HTTP_201_CREATED)
 async def register(
     user_data: UserCreate,
-    db: AsyncSession = Depends(get_db),
-) -> UserModel:
-    """Register a new user.
-    
-    Args:
-        user_data: User registration data.
-        db: Database session.
-        
-    Returns:
-        Created user.
-        
-    Raises:
-        HTTPException: If email already exists.
+    use_case: Annotated[RegisterUser, Depends(get_register_user_use_case)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> User:
+    """Register a new user - Clean Architecture.
+
+    Uses RegisterUser use case.
+    Business rules enforced in domain layer.
     """
-    # Check if email already exists
-    stmt = select(UserModel).where(UserModel.email == user_data.email)
-    result = await db.execute(stmt)
-    existing_user = result.scalar_one_or_none()
-    
-    if existing_user:
+    try:
+        # Create input DTO
+        input_dto = RegisterUserInput(
+            email=user_data.email,
+            password=user_data.password,
+            full_name=user_data.full_name,
+        )
+
+        # Execute use case
+        user_dto = await use_case.execute(input_dto)
+
+        # Commit
+        await db.commit()
+
+        # Return API schema
+        return User(
+            id=user_dto.id,
+            email=user_dto.email,
+            full_name=user_dto.full_name,
+            is_active=user_dto.is_active,
+            created_at=user_dto.created_at,
+        )
+
+    except ValueError as e:
+        # Business rule violation
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already registered",
+            detail=str(e),
         )
-    
-    # Create user
-    user = UserModel(
-        email=user_data.email,
-        full_name=user_data.full_name,
-        password_hash=get_password_hash(user_data.password),
-        is_active=True,
-    )
-    
-    db.add(user)
-    await db.commit()
-    await db.refresh(user)
-    
-    return user
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error registering user: {str(e)}",
+        )
 
 
 @router.post("/login", response_model=Token)
 async def login(
     request: Request,
     credentials: UserLogin,
-    db: AsyncSession = Depends(get_db),
+    use_case: Annotated[LoginUser, Depends(get_login_user_use_case)],
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> Token:
-    """Login and get access token.
-    
-    Args:
-        request: HTTP request.
-        credentials: User login credentials.
-        db: Database session.
-        
-    Returns:
-        Access and refresh tokens.
-        
-    Raises:
-        HTTPException: If credentials are invalid.
+    """Login and get access token - Clean Architecture.
+
+    Uses LoginUser use case.
+    Handles authentication and session creation.
     """
-    # Find user by email
-    stmt = select(UserModel).where(UserModel.email == credentials.email)
-    result = await db.execute(stmt)
-    user = result.scalar_one_or_none()
-    
-    if not user or not verify_password(credentials.password, user.password_hash):
+    try:
+        # Create input DTO
+        input_dto = LoginUserInput(
+            email=credentials.email,
+            password=credentials.password,
+            user_agent=request.headers.get("user-agent"),
+            ip_address=request.client.host if request.client else None,
+        )
+
+        # Execute use case
+        auth_tokens = await use_case.execute(input_dto)
+
+        # Commit
+        await db.commit()
+
+        # Return tokens
+        return Token(
+            access_token=auth_tokens.access_token,
+            refresh_token=auth_tokens.refresh_token,
+            token_type=auth_tokens.token_type,
+        )
+
+    except ValueError as e:
+        # Business rule violation (invalid credentials, inactive user)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
+            detail=str(e),
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
-    if not user.is_active:
+    except Exception as e:
+        await db.rollback()
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Inactive user",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error during login: {str(e)}",
         )
-    
-    # Create tokens
-    access_token = create_access_token(data={"sub": str(user.id)})
-    refresh_token_value = create_refresh_token(data={"sub": str(user.id)})
-    
-    # Store refresh token in database
-    session = UserSession(
-        user_id=user.id,
-        refresh_token=secrets.token_urlsafe(32),  # Store a hash/reference, not the JWT
-        user_agent=request.headers.get("user-agent"),
-        ip_address=request.client.host if request.client else None,
-        expires_at=datetime.now(UTC) + timedelta(days=30),
-    )
-    
-    db.add(session)
-    await db.commit()
-    
-    return Token(
-        access_token=access_token,
-        refresh_token=refresh_token_value,
-        token_type="bearer",
-    )
 
 
 @router.post("/refresh", response_model=Token)
 async def refresh_token(
-    token_data: TokenRefresh,
-    db: AsyncSession = Depends(get_db),
+    refresh_token: str,
+    use_case: Annotated[RefreshAccessToken, Depends(get_refresh_token_use_case)],
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> Token:
-    """Refresh access token using refresh token.
-    
-    Args:
-        token_data: Refresh token data.
-        db: Database session.
-        
-    Returns:
-        New access and refresh tokens.
-        
-    Raises:
-        HTTPException: If refresh token is invalid.
+    """Refresh access token - Clean Architecture.
+
+    Uses RefreshAccessToken use case.
+    Validates refresh token and generates new access token.
     """
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate refresh token",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
-    
     try:
-        payload = decode_token(token_data.refresh_token)
-        
-        # Verify it's a refresh token
-        if payload.get("type") != "refresh":
-            raise credentials_exception
-        
-        user_id_str: str | None = payload.get("sub")
-        if user_id_str is None:
-            raise credentials_exception
-        
-        user_id = uuid.UUID(user_id_str)
-    except (JWTError, ValueError):
-        raise credentials_exception
-    
-    # Get user from database
-    stmt = select(UserModel).where(UserModel.id == user_id)
-    result = await db.execute(stmt)
-    user = result.scalar_one_or_none()
-    
-    if user is None or not user.is_active:
-        raise credentials_exception
-    
-    # Create new tokens
-    access_token = create_access_token(data={"sub": str(user.id)})
-    new_refresh_token = create_refresh_token(data={"sub": str(user.id)})
-    
-    return Token(
-        access_token=access_token,
-        refresh_token=new_refresh_token,
-        token_type="bearer",
-    )
+        from luppa.application.dtos.user_dto import RefreshTokenInput
+
+        # Create input DTO
+        input_dto = RefreshTokenInput(refresh_token=refresh_token)
+
+        # Execute use case
+        result = await use_case.execute(input_dto)
+
+        # Return new access token
+        return Token(
+            access_token=result["access_token"],
+            refresh_token=refresh_token,  # Same refresh token
+            token_type=result["token_type"],
+        )
+
+    except ValueError as e:
+        # Invalid refresh token
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(e),
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
 
-@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+@router.post("/logout")
 async def logout(
     current_user: CurrentUser,
-    db: AsyncSession = Depends(get_db),
-) -> None:
-    """Logout user (revoke all sessions).
-    
+    use_case: Annotated[LogoutUser, Depends(get_logout_user_use_case)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    revoke_all: bool = False,
+) -> dict:
+    """Logout user - Clean Architecture.
+
+    Uses LogoutUser use case.
+    Revokes user sessions to invalidate refresh tokens.
+
     Args:
         current_user: Current authenticated user.
+        use_case: Injected logout use case.
         db: Database session.
-    """
-    # Revoke all active sessions for this user
-    stmt = select(UserSession).where(
-        UserSession.user_id == current_user.id,
-        UserSession.revoked_at.is_(None),
-    )
-    result = await db.execute(stmt)
-    sessions = result.scalars().all()
-    
-    for session in sessions:
-        session.revoked_at = datetime.now(UTC)
-    
-    await db.commit()
+        revoke_all: If True, revoke ALL user sessions (all devices).
 
+    Returns:
+        Logout confirmation message.
+    """
+    try:
+        # Execute use case
+        result = await use_case.execute(
+            user_id=current_user.id,
+            revoke_all=revoke_all,
+        )
+
+        # Commit
+        await db.commit()
+
+        return result
+
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error during logout: {str(e)}",
+        )

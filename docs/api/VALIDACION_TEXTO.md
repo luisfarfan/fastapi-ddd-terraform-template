@@ -190,16 +190,16 @@ class ExpenseService {
         },
         body: jsonEncode({'text': text}),
       );
-      
+
       if (response.statusCode == 201) {
         // ✅ Gasto creado exitosamente
         return ExpenseResponse.fromJson(jsonDecode(response.body));
-      } 
-      
+      }
+
       else if (response.statusCode == 422) {
         // ❌ Texto no válido
         final error = jsonDecode(response.body)['detail'];
-        
+
         // Mostrar mensaje al usuario
         showDialog(
           context: context,
@@ -215,15 +215,15 @@ class ExpenseService {
             ],
           ),
         );
-        
+
         return null;
       }
-      
+
       else {
         // Otro error
         throw Exception('Error: ${response.statusCode}');
       }
-      
+
     } catch (e) {
       print('Error creating expense: $e');
       return null;
@@ -241,9 +241,9 @@ TextField(
   onSubmitted: (text) async {
     // Mostrar loading
     showLoading();
-    
+
     final expense = await createFromText(text);
-    
+
     if (expense != null) {
       // ✅ Éxito
       showSuccess('Gasto creado: ${expense.merchant}');
@@ -252,7 +252,7 @@ TextField(
       // ❌ No válido (el error ya se mostró en el método)
       // El campo queda con el texto para que el usuario lo corrija
     }
-    
+
     hideLoading();
   },
 )

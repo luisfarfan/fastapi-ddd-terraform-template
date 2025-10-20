@@ -1,43 +1,70 @@
-"""Expense endpoints."""
+"""Expense endpoints - Clean Architecture."""
 
-import math
-import uuid
-from datetime import date, datetime, timedelta
-from decimal import Decimal
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import and_, func, or_, select
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from luppa.api.deps import CurrentUser
 from luppa.api.schemas.expense import (
     CategoryInfo,
-    ExpenseDetailResponse,
-    ExpenseFilters,
+    ExpenseCreateResponse,
     ExpenseFromText,
-    ExpenseListItem,
-    ExpenseListResponse,
     ExpenseResponse,
-    ExpenseStats,
     GPTExtractionResponse,
     MerchantInfo,
-    PaymentMethodInfo,
 )
+from luppa.api.schemas.setup import SetupMetadata
+from luppa.application.dtos.expense_dto import CreateExpenseFromTextInput
+from luppa.application.use_cases.create_expense_from_text import CreateExpenseFromText
 from luppa.db import get_db
-from luppa.db.models import Category, Expense, Merchant, PaymentMethod
-from luppa.services.expense_service import create_expense_from_gpt_data
+from luppa.db.models import Category, Expense
+from luppa.infrastructure.persistence.repositories.category_repository_impl import (
+    CategoryRepositoryImpl,
+)
+from luppa.infrastructure.persistence.repositories.expense_repository_impl import (
+    ExpenseRepositoryImpl,
+)
+from luppa.infrastructure.persistence.repositories.merchant_repository_impl import (
+    MerchantRepositoryImpl,
+)
 from luppa.services.openai_service import extract_expense_data_from_text
 
 router = APIRouter()
 
 
-@router.post("/from-text", response_model=ExpenseResponse, status_code=status.HTTP_201_CREATED)
+def get_create_expense_use_case(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> CreateExpenseFromText:
+    """Dependency injection for CreateExpenseFromText use case."""
+    expense_repo = ExpenseRepositoryImpl(db)
+    merchant_repo = MerchantRepositoryImpl(db)
+    category_repo = CategoryRepositoryImpl(db)
+
+    # OpenAI service wrapper
+    class OpenAIServiceWrapper:
+        async def extract_expense_data_from_text(self, text: str, email: str, _db):
+            return await extract_expense_data_from_text(text, email, db)
+
+    return CreateExpenseFromText(
+        expense_repo=expense_repo,
+        merchant_repo=merchant_repo,
+        category_repo=category_repo,
+        openai_service=OpenAIServiceWrapper(),
+    )
+
+
+@router.post(
+    "/from-text", response_model=ExpenseCreateResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_expense_from_text(
     data: ExpenseFromText,
     current_user: CurrentUser,
-    db: AsyncSession = Depends(get_db),
-) -> dict:
+    use_case: Annotated[CreateExpenseFromText, Depends(get_create_expense_use_case)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ExpenseCreateResponse:
     """Create an expense from natural language text using ChatGPT.
 
     This endpoint:
@@ -69,85 +96,89 @@ async def create_expense_from_text(
         - Expense with all data linked
     """
     try:
-        # Step 1: Extract data using ChatGPT (pass db for category cache)
-        gpt_data = await extract_expense_data_from_text(data.text, current_user.email, db)
+        # Create input DTO
+        input_dto = CreateExpenseFromTextInput(
+            user_id=current_user.id,
+            text=data.text,
+            user_email=current_user.email,
+        )
 
-        # Check for errors
-        if "error" in gpt_data:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Error processing text: {gpt_data['error']}",
-            )
-        
-        # Check if the text is a valid expense
-        if not gpt_data.get("is_valid_expense", True):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail={
-                    "message": "El texto no describe un gasto o ingreso válido",
-                    "reason": gpt_data.get("reason", "Texto no relacionado con finanzas"),
-                    "suggestion": "Intenta describir un gasto, por ejemplo: 'Hoy comí en un restaurante, 50 soles'",
-                    "raw_text": data.text,
-                },
-            )
+        # Execute use case (all business logic is here)
+        expense_dto = await use_case.execute(input_dto)
 
-        # Step 2: Create expense (this handles merchant and category creation)
-        expense = await create_expense_from_gpt_data(db, current_user.id, gpt_data)
-
+        # Commit transaction
         await db.commit()
 
-        # Step 3: Reload expense with relationships using selectinload
-        from luppa.db.models import Expense
-
+        # Load relationships for response
         stmt = (
             select(Expense)
             .options(
                 selectinload(Expense.merchant),
                 selectinload(Expense.category).selectinload(Category.parent),
             )
-            .where(Expense.id == expense.id)
+            .where(Expense.id == expense_dto.id)
         )
         result = await db.execute(stmt)
-        expense = result.scalar_one()
+        expense_model = result.scalar_one()
 
-        # Build response
+        # Build setup metadata
+        setup_metadata = SetupMetadata(
+            category_created=expense_dto.category_created,
+            merchant_created=expense_dto.merchant_created,
+            cache_invalidated=expense_dto.cache_invalidated,
+            new_category_id=expense_dto.new_category_id,
+            new_merchant_id=expense_dto.new_merchant_id,
+        )
+
+        # Build response with full details
         merchant_info = None
-        if expense.merchant:
+        if expense_model.merchant:
             merchant_info = MerchantInfo(
-                id=expense.merchant.id,
-                display_name=expense.merchant.display_name,
-                normalized_name=expense.merchant.normalized_name,
+                id=expense_model.merchant.id,
+                display_name=expense_model.merchant.display_name,
+                normalized_name=expense_model.merchant.normalized_name,
             )
 
         category_info = None
-        if expense.category:
-            # Parent is already loaded via selectinload
-            parent_name = expense.category.parent.name if expense.category.parent else None
-            full_path = f"{parent_name}/{expense.category.name}" if parent_name else expense.category.name
-
-            category_info = CategoryInfo(
-                id=expense.category.id,
-                name=expense.category.name,
-                parent_name=parent_name,
-                full_path=full_path,
-                icon=expense.category.icon,
+        if expense_model.category:
+            parent_name = (
+                expense_model.category.parent.name if expense_model.category.parent else None
+            )
+            full_path = (
+                f"{parent_name}/{expense_model.category.name}"
+                if parent_name
+                else expense_model.category.name
             )
 
-        return {
-            "id": expense.id,
-            "amount": expense.amount,
-            "currency": expense.currency,
-            "spent_at": expense.spent_at,
-            "title": expense.title,
-            "notes": expense.notes,
-            "merchant": merchant_info,
-            "category": category_info,
-            "raw_text": expense.raw_text,
-            "nlp_confidence": expense.nlp_confidence,
-            "needs_review": expense.needs_review,
-            "source": expense.source,
-            "created_at": expense.created_at,
-        }
+            category_info = CategoryInfo(
+                id=expense_model.category.id,
+                name=expense_model.category.name,
+                parent_name=parent_name,
+                full_path=full_path,
+                icon=expense_model.category.icon,
+            )
+
+        # Return response with cache invalidation info
+        expense_response = ExpenseResponse(
+            id=expense_model.id,
+            amount=expense_model.amount,
+            currency=expense_model.currency,
+            spent_at=expense_model.spent_at,
+            title=expense_model.title,
+            notes=expense_model.notes,
+            merchant=merchant_info,
+            category=category_info,
+            raw_text=expense_model.raw_text,
+            nlp_confidence=expense_model.nlp_confidence,
+            needs_review=expense_model.needs_review,
+            source=expense_model.source,
+            created_at=expense_model.created_at,
+        )
+
+        return ExpenseCreateResponse(
+            expense=expense_response,
+            setup_metadata=setup_metadata,
+        )
 
     except HTTPException:
         raise
@@ -187,4 +218,3 @@ async def extract_expense_data(
         )
 
     return gpt_data
-

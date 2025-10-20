@@ -21,6 +21,12 @@
 - [**API Merchants**](API_MERCHANTS.md) - CRUD de merchants
 - [**API Mobile**](API_MOBILE.md) - Endpoints optimizados para móvil
 - [**API Expenses**](API_EXPENSES.md) - Gestión de gastos
+- [**CRUD Expenses**](api/CRUD_EXPENSES.md) - CRUD completo con Clean Architecture ✨
+- [**Setup API**](api/SETUP_OPTIMIZATION.md) - Optimización de performance y cache 🚀
+- [**Filtros Múltiples**](api/FILTROS_MULTIPLES.md) - Filtrado avanzado por múltiples categorías/merchants 🎯
+- [**API Categories & Merchants**](api/CATEGORIES_MERCHANTS_API.md) - Filtros para Flutter
+- [**Validación de Texto**](api/VALIDACION_TEXTO.md) - Validación inteligente de textos ✨
+- [**Categorías Dinámicas**](api/CATEGORIAS_DINAMICAS.md) - Auto-learning de categorías 🧠
 - [**Mobile Resumen**](api/API_MOBILE_RESUMEN.md) - Resumen de API móvil
 - [**Ejemplos de Uso**](api/EJEMPLO_USO.md) - Ejemplos prácticos
 - [**Audio Processing**](AUDIO_PROCESSING_FLOW.md) - Flujo de procesamiento de audio
@@ -55,7 +61,14 @@
 
 ---
 
-### **5. Development** 💻
+### **5. Architecture** 🏛️
+
+- [**Clean Architecture**](architecture/CLEAN_ARCHITECTURE.md) - Arquitectura del proyecto
+- [**Comparación V1 vs V2**](architecture/COMPARACION_ARQUITECTURAS.md) - Legacy vs Clean Arch
+
+---
+
+### **6. Development** 💻
 
 - [**Debugging**](DEBUGGING.md) - Debugging con VSCode
 - [**ChatGPT Mejoras**](development/MEJORAS_CHATGPT_MONEDAS.md) - Optimizaciones de ChatGPT
@@ -65,7 +78,7 @@
 
 ---
 
-### **6. Guides** 📖
+### **7. Guides** 📖
 
 - [**Quick Start**](guides/QUICKSTART.md) - Inicio rápido
 - [**Configurar GitHub**](guides/CONFIGURAR_GITHUB.md) - Múltiples cuentas GitHub
@@ -74,7 +87,7 @@
 
 ---
 
-### **7. Reference** 📋
+### **8. Reference** 📋
 
 - [**Gitignore Reference**](.gitignore.md) - Referencia de .gitignore
 

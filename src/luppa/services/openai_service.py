@@ -115,11 +115,19 @@ REGLAS DE EXTRACCIÓN (solo si ES un gasto válido):
 3. currency: Código ISO según las monedas listadas arriba
 4. merchant.display_name: Como aparece en texto (con mayúsculas)
 5. merchant.normalized_name: minúsculas, sin tildes/símbolos
-6. category: SOLO nombre principal de la categoría
-7. date: ISO format "YYYY-MM-DD" si menciona, sino null
-8. confidence: 0.0 a 1.0 (qué tan seguro estás)
-9. payment_method: Solo si menciona ("efectivo", "tarjeta", "transferencia")
-10. notes: Detalles específicos (tipo de comida, descripción)
+6. category: Nombre de categoría de la lista arriba
+7. category_suggestion: Si NO existe categoría apropiada, sugiere una nueva (ej: "Veterinaria", "Mascotas", "Streaming")
+8. parent_category: Categoría padre sugerida si creas nueva (debe ser de la lista principal)
+9. date: ISO format "YYYY-MM-DD" si menciona, sino null
+10. confidence: 0.0 a 1.0 (qué tan seguro estás)
+11. payment_method: Solo si menciona ("efectivo", "tarjeta", "transferencia")
+12. notes: Detalles específicos (tipo de comida, descripción)
+
+IMPORTANTE SOBRE CATEGORÍAS:
+- Si encuentras una categoría apropiada en la lista → usa "category"
+- Si NO existe categoría apropiada → usa "category_suggestion" + "parent_category"
+- NUNCA uses "Otros Gastos" a menos que realmente no sepas clasificarlo
+- Ejemplos de nuevas categorías: "Veterinaria" (padre: Salud), "Netflix" (padre: Entretenimiento), "Gym" (padre: Salud)
 
 FORMATOS DE RESPUESTA:
 
@@ -129,7 +137,7 @@ A) Si NO es un gasto válido:
   "reason": "El texto no describe un gasto o ingreso"
 }}
 
-B) Si SÍ es un gasto válido:
+B) Si SÍ es un gasto válido Y la categoría existe:
 {{
   "is_valid_expense": true,
   "description": "Descripción corta y clara",
@@ -140,6 +148,8 @@ B) Si SÍ es un gasto válido:
     "normalized_name": "pardos chicken"
   }},
   "category": "Comida",
+  "category_suggestion": null,
+  "parent_category": null,
   "payment_method": null,
   "date": null,
   "notes": "Pollo a la brasa",
@@ -147,7 +157,27 @@ B) Si SÍ es un gasto válido:
   "tags": []
 }}
 
-Responde SOLO con JSON válido (formato A o B según corresponda)."""
+C) Si SÍ es un gasto válido PERO la categoría NO existe:
+{{
+  "is_valid_expense": true,
+  "description": "Consulta veterinaria",
+  "amount": 150.00,
+  "currency": "PEN",
+  "merchant": {{
+    "display_name": "Clínica Veterinaria San Francisco",
+    "normalized_name": "clinica veterinaria san francisco"
+  }},
+  "category": null,
+  "category_suggestion": "Veterinaria",
+  "parent_category": "Salud",
+  "payment_method": null,
+  "date": null,
+  "notes": "Consulta para mascota",
+  "confidence": 0.90,
+  "tags": ["mascotas", "salud animal"]
+}}
+
+Responde SOLO con JSON válido (formato A, B o C según corresponda)."""
 
     try:
         response = await client.chat.completions.create(
