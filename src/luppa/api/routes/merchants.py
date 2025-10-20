@@ -1,6 +1,6 @@
 """Merchant routes for listing and managing merchants."""
 
-from typing import Annotated, Any
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status

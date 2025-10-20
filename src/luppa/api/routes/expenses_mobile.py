@@ -344,9 +344,10 @@ async def update_expense(
         await db.commit()
 
         # Load relationships for response
-        from luppa.db.models import Category, Expense
         from sqlalchemy import select
         from sqlalchemy.orm import selectinload
+
+        from luppa.db.models import Category, Expense
 
         stmt = (
             select(Expense)

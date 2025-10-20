@@ -83,7 +83,7 @@ async def update_item(item_id: int, item: ItemUpdate) -> Item:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Item with id {item_id} not found",
         )
-    
+
     stored_item = items_db[item_id]
     update_data = item.model_dump(exclude_unset=True)
     updated_item = stored_item.model_copy(update=update_data)

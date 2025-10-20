@@ -3,7 +3,6 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID, uuid4
 
 from luppa.domain.value_objects.money import Money
@@ -18,23 +17,23 @@ class ExpenseEntity:
     """
 
     # Identity
-    id: Optional[UUID] = None
+    id: UUID | None = None
     user_id: UUID = field(default=None)
 
     # Core data
     money: Money = field(default=None)
     title: str = field(default="")
-    notes: Optional[str] = None
+    notes: str | None = None
     spent_at: datetime = field(default_factory=datetime.utcnow)
 
     # Related entities (IDs only, not full entities to avoid circular deps)
-    category_id: Optional[UUID] = None
-    merchant_id: Optional[UUID] = None
-    payment_method_id: Optional[UUID] = None
+    category_id: UUID | None = None
+    merchant_id: UUID | None = None
+    payment_method_id: UUID | None = None
 
     # AI/NLP metadata
-    raw_text: Optional[str] = None
-    nlp_confidence: Optional[Decimal] = None
+    raw_text: str | None = None
+    nlp_confidence: Decimal | None = None
     needs_review: bool = False
 
     # Metadata
@@ -89,10 +88,10 @@ class ExpenseEntity:
         title: str,
         raw_text: str,
         confidence: Decimal,
-        category_id: Optional[UUID] = None,
-        merchant_id: Optional[UUID] = None,
-        notes: Optional[str] = None,
-        spent_at: Optional[datetime] = None,
+        category_id: UUID | None = None,
+        merchant_id: UUID | None = None,
+        notes: str | None = None,
+        spent_at: datetime | None = None,
     ) -> "ExpenseEntity":
         """Factory method for creating expense from text.
 

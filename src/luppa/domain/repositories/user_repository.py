@@ -1,7 +1,6 @@
 """User Repository Interface (Abstract)."""
 
 from abc import ABC, abstractmethod
-from typing import Optional
 from uuid import UUID
 
 from luppa.domain.entities.user import UserEntity
@@ -17,12 +16,12 @@ class UserRepository(ABC):
         pass
 
     @abstractmethod
-    async def find_by_id(self, user_id: UUID) -> Optional[UserEntity]:
+    async def find_by_id(self, user_id: UUID) -> UserEntity | None:
         """Find user by ID."""
         pass
 
     @abstractmethod
-    async def find_by_email(self, email: str) -> Optional[UserEntity]:
+    async def find_by_email(self, email: str) -> UserEntity | None:
         """Find user by email.
 
         Args:
@@ -55,7 +54,7 @@ class UserRepository(ABC):
         pass
 
     @abstractmethod
-    async def find_session_by_token(self, refresh_token: str) -> Optional[UserSessionEntity]:
+    async def find_session_by_token(self, refresh_token: str) -> UserSessionEntity | None:
         """Find session by refresh token."""
         pass
 

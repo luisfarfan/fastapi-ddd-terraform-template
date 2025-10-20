@@ -1,7 +1,6 @@
 """Category Repository Interface (Abstract)."""
 
 from abc import ABC, abstractmethod
-from typing import Optional
 from uuid import UUID
 
 from luppa.domain.entities.category import CategoryEntity
@@ -16,7 +15,7 @@ class CategoryRepository(ABC):
         pass
 
     @abstractmethod
-    async def find_by_id(self, category_id: UUID) -> Optional[CategoryEntity]:
+    async def find_by_id(self, category_id: UUID) -> CategoryEntity | None:
         """Find category by ID."""
         pass
 
@@ -24,9 +23,9 @@ class CategoryRepository(ABC):
     async def find_by_name(
         self,
         name: str,
-        user_id: Optional[UUID] = None,
-        parent_id: Optional[UUID] = None,
-    ) -> Optional[CategoryEntity]:
+        user_id: UUID | None = None,
+        parent_id: UUID | None = None,
+    ) -> CategoryEntity | None:
         """Find category by name.
 
         Args:
@@ -59,7 +58,7 @@ class CategoryRepository(ABC):
     @abstractmethod
     async def find_root_categories(
         self,
-        user_id: Optional[UUID] = None,
+        user_id: UUID | None = None,
     ) -> list[CategoryEntity]:
         """Find root categories (without parent).
 
@@ -75,8 +74,8 @@ class CategoryRepository(ABC):
     async def exists(
         self,
         name: str,
-        user_id: Optional[UUID] = None,
-        parent_id: Optional[UUID] = None,
+        user_id: UUID | None = None,
+        parent_id: UUID | None = None,
     ) -> bool:
         """Check if category exists."""
         pass

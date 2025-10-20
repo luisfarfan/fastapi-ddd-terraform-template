@@ -1,6 +1,5 @@
 """SQLAlchemy implementation of MerchantRepository."""
 
-from typing import Optional
 from uuid import UUID
 
 from sqlalchemy import select
@@ -27,7 +26,7 @@ class MerchantRepositoryImpl(MerchantRepository):
         await self.session.flush()
         return self.mapper.to_domain(model)
 
-    async def find_by_id(self, merchant_id: UUID) -> Optional[MerchantEntity]:
+    async def find_by_id(self, merchant_id: UUID) -> MerchantEntity | None:
         """Find merchant by ID."""
         stmt = select(MerchantModel).where(MerchantModel.id == merchant_id)
         result = await self.session.execute(stmt)
@@ -39,7 +38,7 @@ class MerchantRepositoryImpl(MerchantRepository):
         self,
         user_id: UUID,
         normalized_name: str,
-    ) -> Optional[MerchantEntity]:
+    ) -> MerchantEntity | None:
         """Find merchant by normalized name."""
         stmt = select(MerchantModel).where(
             MerchantModel.user_id == user_id,
@@ -53,7 +52,7 @@ class MerchantRepositoryImpl(MerchantRepository):
     async def find_by_user(
         self,
         user_id: UUID,
-        limit: Optional[int] = None,
+        limit: int | None = None,
     ) -> list[MerchantEntity]:
         """Find all merchants for a user."""
         stmt = (

@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
 
@@ -18,15 +17,15 @@ class GetExpensesInput:
     page_size: int = 20
 
     # Filters
-    start_date: Optional[date] = None
-    end_date: Optional[date] = None
-    merchant_id: Optional[UUID] = None
-    category_id: Optional[UUID] = None
-    currency: Optional[str] = None
-    min_amount: Optional[Decimal] = None
-    max_amount: Optional[Decimal] = None
-    needs_review: Optional[bool] = None
-    search: Optional[str] = None
+    start_date: date | None = None
+    end_date: date | None = None
+    merchant_id: UUID | None = None
+    category_id: UUID | None = None
+    currency: str | None = None
+    min_amount: Decimal | None = None
+    max_amount: Decimal | None = None
+    needs_review: bool | None = None
+    search: str | None = None
 
     # Sorting
     sort_by: str = "spent_at"
@@ -42,13 +41,13 @@ class ExpenseListItemDTO:
     currency: str
     spent_at: date
     title: str
-    category_id: Optional[UUID]
-    category_name: Optional[str]
-    category_icon: Optional[str]
-    merchant_id: Optional[UUID]
-    merchant_name: Optional[str]
+    category_id: UUID | None
+    category_name: str | None
+    category_icon: str | None
+    merchant_id: UUID | None
+    merchant_name: str | None
     needs_review: bool
-    nlp_confidence: Optional[Decimal]
+    nlp_confidence: Decimal | None
 
 
 @dataclass

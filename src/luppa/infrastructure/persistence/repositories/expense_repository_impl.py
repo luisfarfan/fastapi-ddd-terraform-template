@@ -1,11 +1,9 @@
 """SQLAlchemy implementation of ExpenseRepository."""
 
 from datetime import date, datetime
-from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
-from sqlalchemy import and_, desc, func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -32,7 +30,7 @@ class ExpenseRepositoryImpl(ExpenseRepository):
         await self.session.flush()
         return self.mapper.to_domain(model)
 
-    async def find_by_id(self, expense_id: UUID) -> Optional[ExpenseEntity]:
+    async def find_by_id(self, expense_id: UUID) -> ExpenseEntity | None:
         """Find expense by ID."""
         stmt = select(ExpenseModel).where(ExpenseModel.id == expense_id)
         result = await self.session.execute(stmt)
@@ -40,7 +38,7 @@ class ExpenseRepositoryImpl(ExpenseRepository):
 
         return self.mapper.to_domain(model) if model else None
 
-    async def find_by_id_with_relations(self, expense_id: UUID) -> Optional[dict]:
+    async def find_by_id_with_relations(self, expense_id: UUID) -> dict | None:
         """Find expense by ID with all related data loaded."""
         stmt = (
             select(ExpenseModel)

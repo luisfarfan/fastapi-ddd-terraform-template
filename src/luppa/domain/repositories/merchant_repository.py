@@ -1,7 +1,6 @@
 """Merchant Repository Interface (Abstract)."""
 
 from abc import ABC, abstractmethod
-from typing import Optional
 from uuid import UUID
 
 from luppa.domain.entities.merchant import MerchantEntity
@@ -16,7 +15,7 @@ class MerchantRepository(ABC):
         pass
 
     @abstractmethod
-    async def find_by_id(self, merchant_id: UUID) -> Optional[MerchantEntity]:
+    async def find_by_id(self, merchant_id: UUID) -> MerchantEntity | None:
         """Find merchant by ID."""
         pass
 
@@ -25,7 +24,7 @@ class MerchantRepository(ABC):
         self,
         user_id: UUID,
         normalized_name: str,
-    ) -> Optional[MerchantEntity]:
+    ) -> MerchantEntity | None:
         """Find merchant by normalized name.
 
         Args:
@@ -41,7 +40,7 @@ class MerchantRepository(ABC):
     async def find_by_user(
         self,
         user_id: UUID,
-        limit: Optional[int] = None,
+        limit: int | None = None,
     ) -> list[MerchantEntity]:
         """Find all merchants for a user.
 

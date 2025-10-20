@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Optional
 from uuid import UUID, uuid4
 
 
@@ -11,17 +10,17 @@ class UserSessionEntity:
     """User session entity for refresh tokens."""
 
     # Identity
-    id: Optional[UUID] = None
+    id: UUID | None = None
     user_id: UUID = None
 
     # Session data
     refresh_token: str = ""
-    user_agent: Optional[str] = None
-    ip_address: Optional[str] = None
+    user_agent: str | None = None
+    ip_address: str | None = None
 
     # Lifecycle
     expires_at: datetime = None
-    revoked_at: Optional[datetime] = None
+    revoked_at: datetime | None = None
     created_at: datetime = field(default_factory=datetime.utcnow)
 
     def __post_init__(self):

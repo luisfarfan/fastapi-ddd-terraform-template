@@ -1,6 +1,5 @@
 """Use Case: Get Expense by ID."""
 
-from typing import Optional
 from uuid import UUID
 
 from luppa.domain.repositories.expense_repository import ExpenseRepository
@@ -18,7 +17,7 @@ class GetExpenseById:
     def __init__(self, expense_repo: ExpenseRepository):
         self.expense_repo = expense_repo
 
-    async def execute(self, expense_id: UUID, user_id: UUID) -> Optional[dict]:
+    async def execute(self, expense_id: UUID, user_id: UUID) -> dict | None:
         """Execute the use case.
 
         Args:

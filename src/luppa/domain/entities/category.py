@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Optional
 from uuid import UUID, uuid4
 
 
@@ -11,15 +10,15 @@ class CategoryEntity:
     """Category domain entity."""
 
     # Identity
-    id: Optional[UUID] = None
-    user_id: Optional[UUID] = None  # None = global category
-    parent_id: Optional[UUID] = None
+    id: UUID | None = None
+    user_id: UUID | None = None  # None = global category
+    parent_id: UUID | None = None
 
     # Core data
     name: str = ""
     kind: str = "expense"  # expense or income
-    color: Optional[str] = None
-    icon: Optional[str] = None
+    color: str | None = None
+    icon: str | None = None
 
     # Metadata
     created_at: datetime = field(default_factory=datetime.utcnow)

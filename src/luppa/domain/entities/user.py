@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Optional
 from uuid import UUID, uuid4
 
 
@@ -15,7 +14,7 @@ class UserEntity:
     """
 
     # Identity
-    id: Optional[UUID] = None
+    id: UUID | None = None
 
     # Core data
     email: str = ""

@@ -3,7 +3,6 @@
 from abc import ABC, abstractmethod
 from datetime import date
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
 from luppa.domain.entities.expense import ExpenseEntity
@@ -15,15 +14,15 @@ class ExpenseFilters:
     def __init__(
         self,
         user_id: UUID,
-        start_date: Optional[date] = None,
-        end_date: Optional[date] = None,
-        merchant_ids: Optional[list[UUID]] = None,  # Multiple merchants
-        category_ids: Optional[list[UUID]] = None,  # Multiple categories
-        currency: Optional[str] = None,
-        min_amount: Optional[Decimal] = None,
-        max_amount: Optional[Decimal] = None,
-        needs_review: Optional[bool] = None,
-        search: Optional[str] = None,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        merchant_ids: list[UUID] | None = None,  # Multiple merchants
+        category_ids: list[UUID] | None = None,  # Multiple categories
+        currency: str | None = None,
+        min_amount: Decimal | None = None,
+        max_amount: Decimal | None = None,
+        needs_review: bool | None = None,
+        search: str | None = None,
     ):
         self.user_id = user_id
         self.start_date = start_date
@@ -50,12 +49,12 @@ class ExpenseRepository(ABC):
         pass
 
     @abstractmethod
-    async def find_by_id(self, expense_id: UUID) -> Optional[ExpenseEntity]:
+    async def find_by_id(self, expense_id: UUID) -> ExpenseEntity | None:
         """Find expense by ID."""
         pass
 
     @abstractmethod
-    async def find_by_id_with_relations(self, expense_id: UUID) -> Optional[dict]:
+    async def find_by_id_with_relations(self, expense_id: UUID) -> dict | None:
         """Find expense by ID with all related data loaded.
 
         Returns dict with expense, category, merchant, payment_method loaded.

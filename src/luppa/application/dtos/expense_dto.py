@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
 
@@ -25,12 +24,12 @@ class ExpenseDTO:
     amount: Decimal
     currency: str
     title: str
-    notes: Optional[str]
+    notes: str | None
     spent_at: datetime
-    category_id: Optional[UUID]
-    merchant_id: Optional[UUID]
-    raw_text: Optional[str]
-    nlp_confidence: Optional[Decimal]
+    category_id: UUID | None
+    merchant_id: UUID | None
+    raw_text: str | None
+    nlp_confidence: Decimal | None
     needs_review: bool
     source: str
     created_at: datetime
@@ -39,5 +38,5 @@ class ExpenseDTO:
     category_created: bool = False
     merchant_created: bool = False
     cache_invalidated: bool = False
-    new_category_id: Optional[UUID] = None
-    new_merchant_id: Optional[UUID] = None
+    new_category_id: UUID | None = None
+    new_merchant_id: UUID | None = None

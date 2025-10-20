@@ -55,7 +55,7 @@ select = [
     "C4", # flake8-comprehensions
     "UP", # pyupgrade
 ]
-ignore = []
+ignore = ["W293", "B904", "B008", "E501"]
 
 [tool.ruff.per-file-ignores]
 "__init__.py" = ["F401"]

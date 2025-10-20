@@ -1,13 +1,10 @@
 """User endpoints - Clean Architecture."""
 
-from typing import Annotated
 
-from fastapi import APIRouter, Depends
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter
 
 from luppa.api.deps import CurrentUser
 from luppa.api.schemas.user import User
-from luppa.db import get_db
 
 router = APIRouter()
 

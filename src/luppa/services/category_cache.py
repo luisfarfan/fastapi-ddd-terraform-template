@@ -8,7 +8,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from luppa.core.cache import cache
 from luppa.db.models import Category, Currency
 
-
 CACHE_KEY_TOP_CATEGORIES = "categories:top_level"
 CACHE_KEY_CURRENCIES = "currencies:all_with_keywords"
 

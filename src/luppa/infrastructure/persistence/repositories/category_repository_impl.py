@@ -1,6 +1,5 @@
 """SQLAlchemy implementation of CategoryRepository."""
 
-from typing import Optional
 from uuid import UUID
 
 from sqlalchemy import select
@@ -27,7 +26,7 @@ class CategoryRepositoryImpl(CategoryRepository):
         await self.session.flush()
         return self.mapper.to_domain(model)
 
-    async def find_by_id(self, category_id: UUID) -> Optional[CategoryEntity]:
+    async def find_by_id(self, category_id: UUID) -> CategoryEntity | None:
         """Find category by ID."""
         stmt = select(CategoryModel).where(CategoryModel.id == category_id)
         result = await self.session.execute(stmt)
@@ -38,9 +37,9 @@ class CategoryRepositoryImpl(CategoryRepository):
     async def find_by_name(
         self,
         name: str,
-        user_id: Optional[UUID] = None,
-        parent_id: Optional[UUID] = None,
-    ) -> Optional[CategoryEntity]:
+        user_id: UUID | None = None,
+        parent_id: UUID | None = None,
+    ) -> CategoryEntity | None:
         """Find category by name."""
         stmt = select(CategoryModel).where(CategoryModel.name == name)
 
@@ -80,7 +79,7 @@ class CategoryRepositoryImpl(CategoryRepository):
 
     async def find_root_categories(
         self,
-        user_id: Optional[UUID] = None,
+        user_id: UUID | None = None,
     ) -> list[CategoryEntity]:
         """Find root categories (without parent)."""
         stmt = select(CategoryModel).where(CategoryModel.parent_id.is_(None))
@@ -101,8 +100,8 @@ class CategoryRepositoryImpl(CategoryRepository):
     async def exists(
         self,
         name: str,
-        user_id: Optional[UUID] = None,
-        parent_id: Optional[UUID] = None,
+        user_id: UUID | None = None,
+        parent_id: UUID | None = None,
     ) -> bool:
         """Check if category exists."""
         category = await self.find_by_name(name, user_id, parent_id)

@@ -3,7 +3,6 @@
 import math
 from datetime import date
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
 from luppa.domain.repositories.expense_repository import ExpenseFilters, ExpenseRepository
@@ -27,15 +26,15 @@ class GetExpensesWithFilters:
         user_id: UUID,
         page: int = 1,
         page_size: int = 20,
-        start_date: Optional[date] = None,
-        end_date: Optional[date] = None,
-        merchant_ids: Optional[list[UUID]] = None,  # Multiple merchants
-        category_ids: Optional[list[UUID]] = None,  # Multiple categories
-        currency: Optional[str] = None,
-        min_amount: Optional[Decimal] = None,
-        max_amount: Optional[Decimal] = None,
-        needs_review: Optional[bool] = None,
-        search: Optional[str] = None,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        merchant_ids: list[UUID] | None = None,  # Multiple merchants
+        category_ids: list[UUID] | None = None,  # Multiple categories
+        currency: str | None = None,
+        min_amount: Decimal | None = None,
+        max_amount: Decimal | None = None,
+        needs_review: bool | None = None,
+        search: str | None = None,
         sort_by: str = "spent_at",
         sort_order: str = "desc",
     ) -> dict:

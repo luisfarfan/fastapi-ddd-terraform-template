@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
 
@@ -15,15 +14,15 @@ class UpdateExpenseInput:
     user_id: UUID  # For authorization
 
     # Optional fields (only update what's provided)
-    amount: Optional[Decimal] = None
-    currency: Optional[str] = None
-    title: Optional[str] = None
-    notes: Optional[str] = None
-    spent_at: Optional[datetime] = None
-    category_id: Optional[UUID] = None
-    merchant_id: Optional[UUID] = None
-    payment_method_id: Optional[UUID] = None
-    needs_review: Optional[bool] = None
+    amount: Decimal | None = None
+    currency: str | None = None
+    title: str | None = None
+    notes: str | None = None
+    spent_at: datetime | None = None
+    category_id: UUID | None = None
+    merchant_id: UUID | None = None
+    payment_method_id: UUID | None = None
+    needs_review: bool | None = None
 
 
 @dataclass

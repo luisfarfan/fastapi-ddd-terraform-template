@@ -1,7 +1,6 @@
 """SQLAlchemy implementation of UserRepository."""
 
 from datetime import datetime
-from typing import Optional
 from uuid import UUID
 
 from sqlalchemy import select, update
@@ -31,7 +30,7 @@ class UserRepositoryImpl(UserRepository):
         await self.session.flush()
         return self.user_mapper.to_domain(model)
 
-    async def find_by_id(self, user_id: UUID) -> Optional[UserEntity]:
+    async def find_by_id(self, user_id: UUID) -> UserEntity | None:
         """Find user by ID."""
         stmt = select(UserModel).where(UserModel.id == user_id)
         result = await self.session.execute(stmt)
@@ -39,7 +38,7 @@ class UserRepositoryImpl(UserRepository):
 
         return self.user_mapper.to_domain(model) if model else None
 
-    async def find_by_email(self, email: str) -> Optional[UserEntity]:
+    async def find_by_email(self, email: str) -> UserEntity | None:
         """Find user by email."""
         stmt = select(UserModel).where(UserModel.email == email.lower())
         result = await self.session.execute(stmt)
@@ -88,7 +87,7 @@ class UserRepositoryImpl(UserRepository):
         await self.session.flush()
         return self.session_mapper.to_domain(model)
 
-    async def find_session_by_token(self, refresh_token: str) -> Optional[UserSessionEntity]:
+    async def find_session_by_token(self, refresh_token: str) -> UserSessionEntity | None:
         """Find session by refresh token."""
         stmt = select(UserSessionModel).where(UserSessionModel.refresh_token == refresh_token)
         result = await self.session.execute(stmt)

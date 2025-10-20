@@ -5,8 +5,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from luppa.api.schemas.user import Token, User, UserCreate, UserLogin
 from luppa.api.deps import CurrentUser
+from luppa.api.schemas.user import Token, User, UserCreate, UserLogin
 from luppa.application.dtos.user_dto import LoginUserInput, RegisterUserInput
 from luppa.application.use_cases.login_user import LoginUser
 from luppa.application.use_cases.logout_user import LogoutUser

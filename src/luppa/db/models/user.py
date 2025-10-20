@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, ForeignKey, Text, text, TIMESTAMP
+from sqlalchemy import TIMESTAMP, Boolean, ForeignKey, Text, text
 from sqlalchemy.dialects.postgresql import CITEXT, INET, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -12,9 +12,9 @@ from luppa.db.base import Base
 
 class User(Base):
     """User model."""
-    
+
     __tablename__ = "users"
-    
+
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
@@ -31,7 +31,7 @@ class User(Base):
         default=datetime.utcnow,
         server_default=text("CURRENT_TIMESTAMP"),
     )
-    
+
     # Relationships
     sessions: Mapped[list["UserSession"]] = relationship(
         "UserSession",
@@ -74,7 +74,7 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
-    
+
     def __repr__(self) -> str:
         """String representation."""
         return f"<User(id={self.id}, email={self.email})>"
@@ -82,9 +82,9 @@ class User(Base):
 
 class UserSession(Base):
     """User session model for managing refresh tokens."""
-    
+
     __tablename__ = "user_sessions"
-    
+
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
@@ -108,10 +108,10 @@ class UserSession(Base):
         default=datetime.utcnow,
         server_default=text("CURRENT_TIMESTAMP"),
     )
-    
+
     # Relationships
     user: Mapped["User"] = relationship("User", back_populates="sessions")
-    
+
     def __repr__(self) -> str:
         """String representation."""
         return f"<UserSession(id={self.id}, user_id={self.user_id})>"

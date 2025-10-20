@@ -15,7 +15,6 @@ from luppa.api.routes import (
     users,
     version,
 )
-
 from luppa.core.config import settings
 
 app = FastAPI(

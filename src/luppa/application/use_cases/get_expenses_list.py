@@ -1,7 +1,6 @@
 """Use Case: Get Expenses List with Filters and Pagination."""
 
 import math
-from datetime import datetime
 
 from luppa.application.dtos.expense_list_dto import (
     ExpenseListItemDTO,

@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, Text, UniqueConstraint, text, TIMESTAMP
+from sqlalchemy import TIMESTAMP, ForeignKey, Text, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -12,12 +12,12 @@ from luppa.db.base import Base
 
 class Merchant(Base):
     """Merchant model for tracking where expenses were made."""
-    
+
     __tablename__ = "merchants"
     __table_args__ = (
         UniqueConstraint("user_id", "normalized_name", name="uq_merchants_user_normalized_name"),
     )
-    
+
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
@@ -38,14 +38,14 @@ class Merchant(Base):
         default=datetime.utcnow,
         server_default=text("CURRENT_TIMESTAMP"),
     )
-    
+
     # Relationships
     user: Mapped["User"] = relationship("User", back_populates="merchants")
     expenses: Mapped[list["Expense"]] = relationship(
         "Expense",
         back_populates="merchant",
     )
-    
+
     def __repr__(self) -> str:
         """String representation."""
         return f"<Merchant(id={self.id}, display_name={self.display_name})>"
