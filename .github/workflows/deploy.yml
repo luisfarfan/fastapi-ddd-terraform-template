@@ -14,14 +14,7 @@ on:
       - 'Dockerfile'
       - '.dockerignore'
       - 'alembic.ini'
-      - '.github/workflows/deploy.yml'  # Si cambias el workflow mismo
-    paths-ignore:
-      # Ignorar cambios en documentación
-      - 'docs/**'
-      - '**.md'
-      - 'terraform/**'  # Cambios en Terraform no afectan la app
-      - '.vscode/**'
-      - '.github/workflows/ci.yml'  # CI no afecta deploy
+      - '.github/workflows/deploy.yml'
 
   workflow_dispatch:  # Permite ejecutar manualmente desde GitHub
 
