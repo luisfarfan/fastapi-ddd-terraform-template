@@ -203,14 +203,15 @@ class ExpenseListResponse(BaseModel):
 class ExpenseStats(BaseModel):
     """Expense statistics for dashboard."""
 
-    # Period stats
-    total_spent: Decimal
-    total_income: Decimal
-    net: Decimal
-    total_transactions: int
+    # Basic stats
+    total_expenses: int
+    total_amount: Decimal
+    average_expense: Decimal
 
-    # By currency
-    by_currency: dict[str, Decimal]
+    # Period info
+    period_days: int
+    start_date: date
+    end_date: date
 
     # Top categories
     top_categories: list[dict[str, Any]]
@@ -220,6 +221,3 @@ class ExpenseStats(BaseModel):
 
     # Daily breakdown
     daily_breakdown: list[dict[str, Any]]
-
-    # Flags
-    pending_review: int
