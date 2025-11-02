@@ -35,7 +35,7 @@ Ejemplos:
 
 ```bash
 # Hacer cambios
-code src/luppa/...
+code src/myproject....
 
 # Commit con Conventional Commits
 git add .
@@ -64,7 +64,7 @@ git push origin v1.1.0
 # Resultado:
 ✅ GitHub crea Release automáticamente
 ✅ Changelog generado automáticamente
-✅ Visible en: github.com/luisfarfan/luppa-api/releases
+✅ Visible en: github.com/luisfarfan/myproject.api/releases
 ```
 
 ---
@@ -126,10 +126,10 @@ git log $(git describe --tags --abbrev=0)..HEAD --oneline | grep -c "^.*feat!:" 
 sed -i '' 's/version = "1.0.0"/version = "1.1.0"/' pyproject.toml
 
 # Editar config.py
-sed -i '' 's/api_version: str = "1.0.0"/api_version: str = "1.1.0"/' src/luppa/core/config.py
+sed -i '' 's/api_version: str = "1.0.0"/api_version: str = "1.1.0"/' src/myproject.core/config.py
 
 # Commit
-git add pyproject.toml src/luppa/core/config.py
+git add pyproject.toml src/myproject.core/config.py
 git commit -m "chore: bump version to 1.1.0"
 ```
 
@@ -187,7 +187,7 @@ git push origin v1.1.0
 ### **Desde la API:**
 
 ```bash
-curl https://luppaapi.duckdns.org/api/v1/version
+curl https://myproject.pi.duckdns.org/api/v1/version
 
 # Response:
 {
@@ -215,7 +215,7 @@ git show v1.0.0
 ### **Desde GitHub:**
 
 ```
-https://github.com/luisfarfan/luppa-api/releases
+https://github.com/luisfarfan/myproject.api/releases
 ```
 
 ---
@@ -324,7 +324,7 @@ git push origin v1.0.2
 - [ ] Tag creado con mensaje descriptivo
 - [ ] Push de tag a GitHub
 - [ ] Verificar release en GitHub
-- [ ] Probar en https://luppaapi.duckdns.org
+- [ ] Probar en https://myproject.pi.duckdns.org
 
 ---
 

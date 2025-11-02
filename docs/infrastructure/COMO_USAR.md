@@ -22,11 +22,11 @@
 # 1. Ir a: https://console.aws.amazon.com/ec2/
 # 2. Sidebar → Key Pairs
 # 3. Create key pair
-#    - Name: luppa-dev-key
+#    - Name: myproject.dev-key
 #    - Type: RSA
 #    - Format: .pem
-# 4. Guardar en: ~/.ssh/luppa-dev-key.pem
-# 5. Ejecutar: chmod 400 ~/.ssh/luppa-dev-key.pem
+# 4. Guardar en: ~/.ssh/myproject.dev-key.pem
+# 5. Ejecutar: chmod 400 ~/.ssh/myproject.dev-key.pem
 ```
 
 ### **Paso 2: Configurar terraform.tfvars** 📝
@@ -39,7 +39,7 @@ nano terraform.tfvars
 
 **Descomentar y configurar estas líneas:**
 ```hcl
-ec2_key_name = "luppa-dev-key"
+ec2_key_name = "myproject.dev-key"
 db_password = "TuPasswordSeguro123!"  # Cambiar por uno seguro
 ```
 
@@ -118,7 +118,7 @@ terraform output -raw how_to_connect
 IP=$(terraform output -raw ec2_public_ip)
 
 # Conectar por SSH
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@$IP
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@$IP
 
 # Ya estás dentro del EC2! 🎉
 ```
@@ -154,12 +154,12 @@ redis-cli ping
 IP=$(cd terraform/environments/dev && terraform output -raw ec2_public_ip)
 
 # 2. Copiar el proyecto al EC2
-scp -r -i ~/.ssh/luppa-dev-key.pem \
-  /Users/lucho/projects/luppa \
+scp -r -i ~/.ssh/myproject.dev-key.pem \
+  /Users/lucho/projects/myproject.\
   ubuntu@$IP:/opt/
 
 # 3. SSH al EC2
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@$IP
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@$IP
 ```
 
 ### **Dentro del EC2:**
@@ -177,40 +177,40 @@ SECRET_KEY=tu-secret-key-aqui
 EOF
 
 # 3. Build Docker image
-docker build -t luppa:latest .
+docker build -t myproject.latest .
 
 # 4. Ejecutar migraciones
 docker run --rm \
   --env-file .env \
-  luppa:latest \
+  myproject.latest \
   poetry run alembic upgrade head
 
 # 5. Seed categorías
 docker run --rm \
   --env-file .env \
-  luppa:latest \
+  myproject.latest \
   poetry run python scripts/seed_global_categories.py
 
 # 6. Seed monedas
 docker run --rm \
   --env-file .env \
-  luppa:latest \
+  myproject.latest \
   poetry run python scripts/seed_currencies.py
 
 # 7. Iniciar API
 docker run -d \
-  --name luppa-api \
+  --name myproject.api \
   --restart always \
   -p 8000:8000 \
   --env-file .env \
-  luppa:latest
+  myproject.latest
 ```
 
 ### **Verificar:**
 
 ```bash
 # Logs de la API
-docker logs -f luppa-api
+docker logs -f myproject.api
 
 # Testear API
 curl http://localhost:8000/api/v1/health
@@ -245,21 +245,21 @@ terraform apply -target=module.compute
 docker ps
 
 # Logs
-docker logs luppa-api
+docker logs myproject.api
 
 # Reiniciar
-docker restart luppa-api
+docker restart myproject.api
 
 # Detener
-docker stop luppa-api
+docker stop myproject.api
 
 # Eliminar
-docker rm -f luppa-api
+docker rm -f myproject.api
 
 # Rebuild
-docker build -t luppa:latest .
-docker rm -f luppa-api
-docker run -d --name luppa-api -p 8000:8000 --env-file .env luppa:latest
+docker build -t myproject.latest .
+docker rm -f myproject.api
+docker run -d --name myproject.api -p 8000:8000 --env-file .env myproject.latest
 ```
 
 ### **Base de Datos:**
@@ -295,7 +295,7 @@ Después: ~$27/mes
 ```bash
 # 1. Verificar que esté running
 aws ec2 describe-instances \
-  --filters "Name=tag:Name,Values=luppa-dev-fastapi" \
+  --filters "Name=tag:Name,Values=myproject.dev-fastapi" \
   --query 'Reservations[*].Instances[*].[State.Name]'
 
 # 2. Ver logs en CloudWatch
@@ -305,7 +305,7 @@ aws ec2 describe-instances \
 ### **No puedo hacer SSH:**
 ```bash
 # 1. Verificar permisos del key
-ls -la ~/.ssh/luppa-dev-key.pem
+ls -la ~/.ssh/myproject.dev-key.pem
 # Debe ser: -r-------- (400)
 
 # 2. Verificar Security Group
@@ -339,7 +339,7 @@ nc -zv DB_ENDPOINT 5432
 ### **Después del primer deploy exitoso:**
 
 1. **Configurar dominio:**
-   - Registrar dominio (ej: luppa.app)
+   - Registrar dominio (ej: myproject.app)
    - Route 53 → Create hosted zone
    - Apuntar dominio al EC2 public IP
 

@@ -153,17 +153,17 @@ MERCHANTS COMUNES (Perú):
 ## 🗂️ Archivos Creados/Modificados
 
 ### **Nuevos Archivos:**
-1. `src/luppa/db/models/currency.py` - Modelo de monedas
-2. `src/luppa/core/cache.py` - Servicio de Redis
-3. `src/luppa/services/category_cache.py` - Cache de categorías
+1. `src/myproject.db/models/currency.py` - Modelo de monedas
+2. `src/myproject.core/cache.py` - Servicio de Redis
+3. `src/myproject.services/category_cache.py` - Cache de categorías
 4. `scripts/seed_currencies.py` - Seed de monedas
 5. `alembic/versions/xxx_add_currencies_table.py` - Migration
 
 ### **Modificados:**
-1. `src/luppa/db/models/expense.py` - Agregado `currency_id`
-2. `src/luppa/services/openai_service.py` - Prompt mejorado
-3. `src/luppa/api/routes/expenses.py` - Pasa `db` a ChatGPT
-4. `src/luppa/core/config.py` - Configuración Redis
+1. `src/myproject.db/models/expense.py` - Agregado `currency_id`
+2. `src/myproject.services/openai_service.py` - Prompt mejorado
+3. `src/myproject.api/routes/expenses.py` - Pasa `db` a ChatGPT
+4. `src/myproject.core/config.py` - Configuración Redis
 5. `pyproject.toml` - Dependencia `redis = "^5.0.0"`
 6. `docker-compose.yml` - Servicio Redis
 7. `env.example` - Variables Redis
@@ -269,7 +269,7 @@ curl -X POST http://localhost:8000/api/v1/expenses/from-text \
 docker ps | grep redis
 
 # Ver logs
-docker logs luppa_redis
+docker logs myproject.redis
 
 # Reiniciar
 docker compose restart redis
@@ -278,17 +278,17 @@ docker compose restart redis
 ### **Cache no funciona:**
 ```bash
 # Limpiar cache
-docker exec luppa_redis redis-cli FLUSHALL
+docker exec myproject.redis redis-cli FLUSHALL
 
 # Verificar conexión
-docker exec luppa_redis redis-cli ping
+docker exec myproject.redis redis-cli ping
 # Debe retornar: PONG
 ```
 
 ### **Monedas no aparecen:**
 ```bash
 # Verificar en BD
-docker exec luppa_postgres psql -U postgres -d luppa \
+docker exec myproject.postgres psql -U postgres -d myproject.\
   -c "SELECT code, name FROM currencies;"
 
 # Re-seed si es necesario

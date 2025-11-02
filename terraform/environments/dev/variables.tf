@@ -13,7 +13,7 @@
 variable "project_name" {
   description = "Nombre del proyecto (usado en tags y nombres de recursos)"
   type        = string
-  default     = "luppa"
+  default     = "myproject"
 }
 
 variable "environment" {
@@ -76,7 +76,7 @@ variable "db_instance_class" {
 variable "db_name" {
   description = "Nombre de la base de datos PostgreSQL"
   type        = string
-  default     = "luppa"
+  default     = "myproject"
 }
 
 variable "db_username" {

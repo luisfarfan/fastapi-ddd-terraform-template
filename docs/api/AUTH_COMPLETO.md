@@ -149,7 +149,7 @@ Response: 200 OK
 
 ### **3. Uso de la API:**
 ```
-1. GET /mobile/expenses
+1. GET /expenses
    Header: Authorization: Bearer {access_token}
    ✅ Access token válido por 30 minutos
 ```

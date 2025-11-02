@@ -1,2 +1,2 @@
-"""Tests for luppa."""
+"""Tests for myproject."""
 

@@ -11,12 +11,12 @@
 Usuario abre app:
 1. GET /categories/tree → 5KB
 2. GET /merchants → 8KB
-3. GET /mobile/expenses?date=today → 40KB
+3. GET /expenses?date=today → 40KB
 
 Usuario cambia filtro a "ayer":
 4. GET /categories/tree → 5KB (duplicado)
 5. GET /merchants → 8KB (duplicado)
-6. GET /mobile/expenses?date=yesterday → 35KB
+6. GET /expenses?date=yesterday → 35KB
 
 Total: 6 requests, 101KB
 ```
@@ -28,10 +28,10 @@ Usuario hace login:
 
 Usuario abre app:
 2. Lee setup del cache (instantáneo, 0 requests)
-3. GET /mobile/expenses?date=today → 20KB
+3. GET /expenses?date=today → 20KB
 
 Usuario cambia filtro:
-4. GET /mobile/expenses?date=yesterday → 18KB
+4. GET /expenses?date=yesterday → 18KB
 
 Total: 3 requests, 51KB ✅ (50% menos)
 ```

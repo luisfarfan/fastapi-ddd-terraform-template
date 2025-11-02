@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from luppa.api.main import app
+from myproject.api.main import app
 
 client = TestClient(app)
 
@@ -23,7 +23,7 @@ def test_health_check() -> None:
     data = response.json()
     assert data["status"] == "healthy"
     assert "timestamp" in data
-    assert data["service"] == "luppa-api"
+    assert data["service"] == "myproject.api"
 
 
 def test_create_item() -> None:

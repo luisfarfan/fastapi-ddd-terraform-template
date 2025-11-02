@@ -6,14 +6,14 @@ from decimal import Decimal
 
 from passlib.context import CryptContext
 
-from luppa.db.models import (
+from myproject.db.models import (
     Expense,
     Merchant,
     PaymentMethod,
     Tag,
     User,
 )
-from luppa.db.session import async_session_maker
+from myproject.db.session import async_session_maker
 from scripts.seed_categories import seed_categories_for_user
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -26,7 +26,7 @@ async def init_sample_data() -> None:
         
         # Create user
         user = User(
-            email="demo@luppa.local",
+            email="demo@myproject.local",
             password_hash=pwd_context.hash("demo123"),
             full_name="Demo User",
             is_active=True,
@@ -48,7 +48,7 @@ async def init_sample_data() -> None:
     async with async_session_maker() as session:
         # Get the created categories
         from sqlalchemy import select
-        from luppa.db.models import Category
+        from myproject.db.models import Category
         
         stmt = select(Category).where(
             Category.user_id == user.id,

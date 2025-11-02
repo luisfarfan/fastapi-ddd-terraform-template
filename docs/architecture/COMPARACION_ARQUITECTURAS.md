@@ -287,7 +287,7 @@ async def execute(...):
 
 ### **V1 - Legacy**
 ```
-src/luppa/
+src/myproject.
 ├── api/routes/expenses.py           (200 líneas - mezcla todo)
 ├── services/expense_service.py       (350 líneas - helpers)
 └── db/models/expense.py              (50 líneas - SQLAlchemy)
@@ -297,7 +297,7 @@ Total: 1 archivo gigante + helpers desordenados
 
 ### **V2 - Clean Architecture**
 ```
-src/luppa/
+src/myproject.
 ├── domain/
 │   ├── entities/expense.py          (120 líneas - lógica pura)
 │   ├── repositories/expense_repository.py  (40 líneas - interface)

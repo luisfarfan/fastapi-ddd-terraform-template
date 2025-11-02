@@ -27,7 +27,7 @@ Host github.com-personal
 - Usa tu SSH key personal automáticamente
 - NO afecta tus cuentas de trabajo
 
-### **3. Git Config Local (solo para luppa):**
+### **3. Git Config Local (solo para myproject.:**
 ```
 user.name:   Lucho Farfan
 user.email:  lucho.farfan9@gmail.com
@@ -61,7 +61,7 @@ ssh -T git@github.com-personal
 ### **Paso 3: Crear Repositorio en GitHub**
 
 1. Ir a: https://github.com/new
-2. Repository name: `luppa`
+2. Repository name: `myproject.
 3. Description: "Backend API for Luppa - Personal Finance App"
 4. Private o Public (tú decides)
 5. **NO** marcar "Initialize with README" (ya lo tienes)
@@ -73,7 +73,7 @@ ssh -T git@github.com-personal
 cd /Users/lucho/projects/luppa
 
 # Agregar remote usando el alias especial
-git remote add origin git@github.com-personal:TU_USUARIO/luppa.git
+git remote add origin git@github.com-personal:TU_USUARIO/myproject.git
 
 # Verificar
 git remote -v
@@ -179,7 +179,7 @@ git config --local user.email
 # Global (trabajo)
 git config --global user.email
 
-# Local (luppa)
+# Local (myproject.
 cd /Users/lucho/projects/luppa
 git config --local user.email
 

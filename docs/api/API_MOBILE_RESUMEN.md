@@ -8,7 +8,7 @@ Se ha creado una API completa para consumo desde la app móvil (Flutter) con tod
 
 ## 🎯 **Endpoints Creados**
 
-### **Base URL:** `/api/v1/mobile/expenses`
+### **Base URL:** `/api/v1/expenses`
 
 | Endpoint | Método | Descripción |
 |----------|--------|-------------|
@@ -151,7 +151,7 @@ Se ha creado una API completa para consumo desde la app móvil (Flutter) con tod
   "spent_at": "2025-10-18T19:30:00",
   "title": "Cena en Pardo's",
   "notes": "Pollo a la brasa con papas",
-  "photo_url": "https://cdn.luppa.app/photos/xyz.jpg",
+  "photo_url": "https://cdn.myproject.app/photos/xyz.jpg",
   "merchant": {
     "id": "uuid",
     "display_name": "Pardo's Chicken",
@@ -256,7 +256,7 @@ final expense = await api.getExpenseDetail(expenseId);
 ## 📁 **Archivos Creados:**
 
 ```
-src/luppa/api/
+src/myproject.api/
 ├── schemas/expense.py (ACTUALIZADO)
 │   ├── ExpenseDetailResponse
 │   ├── ExpenseListItem
@@ -271,7 +271,7 @@ src/luppa/api/
 │   └── GET /{id} - get_expense_detail()
 │
 └── main.py (ACTUALIZADO)
-    └── Incluye router en /api/v1/mobile/expenses
+    └── Incluye router en /api/v1/expenses
 
 docs/
 └── API_MOBILE.md (NUEVO)
@@ -284,20 +284,20 @@ docs/
 
 ```
 # Lista paginada
-GET /api/v1/mobile/expenses
-GET /api/v1/mobile/expenses?page=2&page_size=20
-GET /api/v1/mobile/expenses?start_date=2025-10-01&end_date=2025-10-31
-GET /api/v1/mobile/expenses?merchant_id={uuid}
-GET /api/v1/mobile/expenses?search=pardo
-GET /api/v1/mobile/expenses?sort_by=amount&sort_order=desc
+GET /api/v1/expenses
+GET /api/v1/expenses?page=2&page_size=20
+GET /api/v1/expenses?start_date=2025-10-01&end_date=2025-10-31
+GET /api/v1/expenses?merchant_id={uuid}
+GET /api/v1/expenses?search=pardo
+GET /api/v1/expenses?sort_by=amount&sort_order=desc
 
 # Estadísticas
-GET /api/v1/mobile/expenses/stats
-GET /api/v1/mobile/expenses/stats?days=7
-GET /api/v1/mobile/expenses/stats?start_date=2025-10-01&end_date=2025-10-31
+GET /api/v1/expenses/stats
+GET /api/v1/expenses/stats?days=7
+GET /api/v1/expenses/stats?start_date=2025-10-01&end_date=2025-10-31
 
 # Detalle
-GET /api/v1/mobile/expenses/{expense_id}
+GET /api/v1/expenses/{expense_id}
 ```
 
 ---
@@ -339,15 +339,15 @@ curl -X POST http://localhost:8000/api/v1/auth/login \
   -d '{"email": "user@example.com", "password": "password"}'
 
 # 2. Lista de gastos
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses?page=1&page_size=10" \
+curl -X GET "http://localhost:8000/api/v1/expenses?page=1&page_size=10" \
   -H "Authorization: Bearer {token}"
 
 # 3. Estadísticas
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses/stats?days=30" \
+curl -X GET "http://localhost:8000/api/v1/expenses/stats?days=30" \
   -H "Authorization: Bearer {token}"
 
 # 4. Detalle
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses/{id}" \
+curl -X GET "http://localhost:8000/api/v1/expenses/{id}" \
   -H "Authorization: Bearer {token}"
 ```
 

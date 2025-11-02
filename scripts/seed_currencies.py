@@ -5,8 +5,8 @@ import json
 
 from sqlalchemy import select
 
-from luppa.db.models import Currency
-from luppa.db.session import async_session_maker
+from myproject.db.models import Currency
+from myproject.db.session import async_session_maker
 
 
 async def seed_currencies() -> None:

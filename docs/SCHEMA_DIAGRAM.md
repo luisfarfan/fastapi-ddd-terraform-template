@@ -124,7 +124,7 @@ PENDING ────► PROCESSING ────► COMPLETED
 
 ```python
 # En production
-audio_url = "s3://luppa-audios/user-123/audio-456.ogg"
+audio_url = "s3://myproject.audios/user-123/audio-456.ogg"
 
 # En development
 audio_url = "https://api.whatsapp.com/v1/media/abc123"

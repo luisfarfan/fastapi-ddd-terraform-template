@@ -10,11 +10,11 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from alembic import context
 
 # Import your models and base
-from luppa.core.config import settings
-from luppa.db.base import Base
+from myproject.core.config import settings
+from myproject.db.base import Base
 
 # Import all models to ensure they're registered with Base
-from luppa.db.models import (  # noqa: F401
+from myproject.db.models import (  # noqa: F401
     AudioMessage,
     Category,
     CategoryAlias,

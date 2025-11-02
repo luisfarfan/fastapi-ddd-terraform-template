@@ -56,7 +56,7 @@ El prompt de ChatGPT ahora se construye **100% dinámicamente** desde Redis/BD.
 
 ### **3. Prompt Dinámico en OpenAI Service** 🤖
 
-**Archivo:** `src/luppa/services/openai_service.py`
+**Archivo:** `src/myproject.services/openai_service.py`
 
 **Flujo:**
 ```python
@@ -185,21 +185,21 @@ USD - Dólar Estadounidense ($)
 
 ### **Invalidar todo:**
 ```python
-from luppa.services.category_cache import invalidate_all_cache
+from myproject.services.category_cache import invalidate_all_cache
 
 await invalidate_all_cache()
 ```
 
 ### **Invalidar solo categorías:**
 ```python
-from luppa.services.category_cache import invalidate_category_cache
+from myproject.services.category_cache import invalidate_category_cache
 
 await invalidate_category_cache()
 ```
 
 ### **Invalidar solo monedas:**
 ```python
-from luppa.services.category_cache import invalidate_currency_cache
+from myproject.services.category_cache import invalidate_currency_cache
 
 await invalidate_currency_cache()
 ```
@@ -207,13 +207,13 @@ await invalidate_currency_cache()
 ### **Manual (Redis CLI):**
 ```bash
 # Borrar categorías
-docker exec luppa_redis redis-cli DEL categories:top_level
+docker exec myproject.redis redis-cli DEL categories:top_level
 
 # Borrar monedas
-docker exec luppa_redis redis-cli DEL currencies:all_with_keywords
+docker exec myproject.redis redis-cli DEL currencies:all_with_keywords
 
 # Borrar todo
-docker exec luppa_redis redis-cli FLUSHALL
+docker exec myproject.redis redis-cli FLUSHALL
 ```
 
 ---
@@ -263,13 +263,13 @@ REGLAS DE EXTRACCIÓN:
 poetry run python scripts/test_dynamic_prompt.py
 
 # Ver categorías en cache
-docker exec luppa_redis redis-cli GET categories:top_level
+docker exec myproject.redis redis-cli GET categories:top_level
 
 # Ver monedas en cache
-docker exec luppa_redis redis-cli GET currencies:all_with_keywords
+docker exec myproject.redis redis-cli GET currencies:all_with_keywords
 
 # Ver TTL del cache
-docker exec luppa_redis redis-cli TTL categories:top_level
+docker exec myproject.redis redis-cli TTL categories:top_level
 ```
 
 ---
@@ -308,7 +308,7 @@ SET keywords = '["soles", "lucas", "palos", "cocos", "plata", "billete"]'
 WHERE code = 'PEN';
 
 -- Invalidar cache
-docker exec luppa_redis redis-cli DEL currencies:all_with_keywords
+docker exec myproject.redis redis-cli DEL currencies:all_with_keywords
 ```
 
 ### **Ajustar TTL del cache:**

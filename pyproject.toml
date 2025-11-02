@@ -1,10 +1,10 @@
 [tool.poetry]
-name = "luppa"
+name = "myproject"
 version = "1.0.0"
-description = "Personal Finance API with AI - ChatGPT integration for expense tracking"
-authors = ["Your Name <you@example.com>"]
+description = "FastAPI DDD Project Template - ChatGPT integration for expense tracking"
+authors = ["{{AUTHOR_NAME}} <{{AUTHOR_EMAIL}}>"]
 readme = "README.md"
-packages = [{include = "luppa", from = "src"}]
+packages = [{include = "myproject", from = "src"}]
 
 [tool.poetry.dependencies]
 python = "^3.12"
@@ -65,7 +65,7 @@ testpaths = ["tests"]
 python_files = "test_*.py"
 python_classes = "Test*"
 python_functions = "test_*"
-addopts = "-v --cov=src/luppa --cov-report=term-missing --cov-report=html"
+addopts = "-v --cov=src/myproject --cov-report=term-missing --cov-report=html"
 
 [tool.mypy]
 python_version = "3.12"

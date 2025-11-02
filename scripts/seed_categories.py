@@ -3,8 +3,8 @@
 import asyncio
 from datetime import datetime
 
-from luppa.db.models import Category, CategoryAlias
-from luppa.db.session import async_session_maker
+from myproject.db.models import Category, CategoryAlias
+from myproject.db.session import async_session_maker
 
 
 # Default categories structure

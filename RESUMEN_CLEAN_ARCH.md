@@ -96,7 +96,7 @@ POST /api/v1/expenses/from-text
 
 ### **2. Listar Expenses con Filtros Avanzados**
 ```
-GET /api/v1/mobile/expenses
+GET /api/v1/expenses
 ✅ Use Case: GetExpensesWithFilters
 ✅ Filtros múltiples (categorías + merchants)
 ✅ Paginación
@@ -106,7 +106,7 @@ GET /api/v1/mobile/expenses
 
 ### **3. Detalle de Expense**
 ```
-GET /api/v1/mobile/expenses/{id}
+GET /api/v1/expenses/{id}
 ✅ Use Case: GetExpenseById
 ✅ Carga relaciones completas
 ✅ Validación de autorización
@@ -114,7 +114,7 @@ GET /api/v1/mobile/expenses/{id}
 
 ### **4. Estadísticas de Dashboard**
 ```
-GET /api/v1/mobile/expenses/stats
+GET /api/v1/expenses/stats
 ✅ Use Case: GetExpenseStats
 ✅ Top categorías
 ✅ Top merchants
@@ -216,14 +216,14 @@ curl -X POST http://localhost:8000/api/v1/expenses/from-text \
   -d '{"text": "Comí en Pardos, 50 soles"}' | jq .
 
 # Listar con filtros múltiples
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses?\
+curl -X GET "http://localhost:8000/api/v1/expenses?\
 category_ids=uuid1&\
 category_ids=uuid2&\
 merchant_ids=uuid3" \
   -H "Authorization: Bearer $TOKEN" | jq '.total'
 
 # Get stats
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses/stats?days=30" \
+curl -X GET "http://localhost:8000/api/v1/expenses/stats?days=30" \
   -H "Authorization: Bearer $TOKEN" | jq .
 ```
 

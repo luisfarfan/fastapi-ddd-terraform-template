@@ -297,7 +297,7 @@ make db-current
 
 ```python
 from sqlalchemy.ext.asyncio import AsyncSession
-from luppa.db import get_db
+from myproject.db import get_db
 
 @router.get("/items")
 async def get_items(db: AsyncSession = Depends(get_db)):
@@ -309,7 +309,7 @@ async def get_items(db: AsyncSession = Depends(get_db)):
 ### Direct Session Usage
 
 ```python
-from luppa.db import async_session_maker
+from myproject.db import async_session_maker
 
 async with async_session_maker() as session:
     result = await session.execute(select(User).where(User.email == "user@example.com"))
@@ -341,7 +341,7 @@ async with async_session_maker() as session:
 ### Create a user
 
 ```python
-from luppa.db.models import User
+from myproject.db.models import User
 from passlib.context import CryptContext
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -359,7 +359,7 @@ await session.refresh(user)
 ### Create an expense
 
 ```python
-from luppa.db.models import Expense
+from myproject.db.models import Expense
 from decimal import Decimal
 from datetime import datetime
 
@@ -401,7 +401,7 @@ expenses = result.scalars().all()
 If using Docker Compose, pgAdmin is available at:
 
 - URL: http://localhost:5050
-- Email: admin@luppa.local
+- Email: admin@myproject.local
 - Password: admin
 
 Add server connection:

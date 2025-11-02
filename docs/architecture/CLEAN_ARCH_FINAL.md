@@ -31,7 +31,7 @@
 ## 🏗️ **Estructura Completa:**
 
 ```
-src/luppa/
+src/myproject.
 ├── domain/ (12 archivos)
 │   ├── entities/
 │   │   ├── expense.py
@@ -84,9 +84,9 @@ src/luppa/
 ### **Expenses:**
 ```
 ✅ POST   /expenses/from-text              → CreateExpenseFromText
-✅ GET    /mobile/expenses                 → GetExpensesWithFilters
-✅ GET    /mobile/expenses/{id}            → GetExpenseById
-✅ GET    /mobile/expenses/stats           → GetExpenseStats
+✅ GET    /expenses                        → GetExpensesWithFilters
+✅ GET    /expenses/{id}                   → GetExpenseById
+✅ GET    /expenses/stats                  → GetExpenseStats
 ```
 
 ### **Setup:**
@@ -227,7 +227,7 @@ POST /auth/login → Use Case: LoginUser
 GET /setup → Use Case: GetSetupData
 
 // 3. List Expenses con filtros múltiples
-GET /mobile/expenses?\
+GET /expenses?\
 category_ids=uuid1&category_ids=uuid2&\
 merchant_ids=uuid3
 
@@ -291,7 +291,7 @@ http://localhost:8000/docs
 # - POST /auth/register (Clean Arch)
 # - POST /auth/login (Clean Arch)
 # - POST /expenses/from-text (Clean Arch)
-# - GET /mobile/expenses (Clean Arch + Filtros múltiples)
+# - GET /expenses (Clean Arch + Filtros múltiples)
 # - GET /setup (Clean Arch)
 ```
 

@@ -2,8 +2,8 @@
 
 import asyncio
 
-from luppa.db.models import Category, CategoryAlias
-from luppa.db.session import async_session_maker
+from myproject.db.models import Category, CategoryAlias
+from myproject.db.session import async_session_maker
 
 
 # Global categories structure (user_id = NULL)
@@ -250,6 +250,361 @@ GLOBAL_CATEGORIES = {
         "children": {
             "Alquiler": {"icon": "🏠", "aliases": ["alquiler", "renta", "arriendo"]},
             "Mantenimiento": {"icon": "🔨", "aliases": ["mantenimiento", "reparacion", "arreglo"]},
+        },
+    },
+    "Suscripciones Digitales": {
+        "kind": "expense",
+        "color": "#6366F1",
+        "icon": "💻",
+        "children": {
+            "Streaming Video": {
+                "color": "#8B5CF6",
+                "icon": "📺",
+                "children": {
+                    "Netflix": {
+                        "icon": "🎬",
+                        "aliases": ["netflix", "nf", "red"],
+                    },
+                    "Disney+": {
+                        "icon": "🪐",
+                        "aliases": ["disney+", "disney plus", "disney", "disneyplus"],
+                    },
+                    "HBO Max": {
+                        "icon": "🎭",
+                        "aliases": ["hbo max", "hbomax", "hbo", "max"],
+                    },
+                    "Amazon Prime Video": {
+                        "icon": "📦",
+                        "aliases": ["prime video", "amazon prime", "prime", "amazon prime video"],
+                    },
+                    "Apple TV+": {
+                        "icon": "🍎",
+                        "aliases": ["apple tv+", "apple tv plus", "appletv"],
+                    },
+                    "Paramount+": {
+                        "icon": "🎪",
+                        "aliases": ["paramount+", "paramount plus", "paramount"],
+                    },
+                    "Star+": {
+                        "icon": "⭐",
+                        "aliases": ["star+", "star plus", "star"],
+                    },
+                    "Crunchyroll": {
+                        "icon": "🍥",
+                        "aliases": ["crunchyroll", "anime streaming"],
+                    },
+                    "Hulu": {
+                        "icon": "🎥",
+                        "aliases": ["hulu"],
+                    },
+                    "YouTube Premium": {
+                        "icon": "▶️",
+                        "aliases": ["youtube premium", "youtube red", "yt premium", "ytp"],
+                    },
+                },
+            },
+            "Música": {
+                "color": "#EC4899",
+                "icon": "🎵",
+                "children": {
+                    "Spotify": {
+                        "icon": "🎵",
+                        "aliases": ["spotify", "spot"],
+                    },
+                    "Apple Music": {
+                        "icon": "🍎",
+                        "aliases": ["apple music", "itunes", "itunes music"],
+                    },
+                    "YouTube Music": {
+                        "icon": "🎶",
+                        "aliases": ["youtube music", "yt music", "ytm"],
+                    },
+                    "Amazon Music": {
+                        "icon": "🎼",
+                        "aliases": ["amazon music", "amazon music unlimited"],
+                    },
+                    "Tidal": {
+                        "icon": "🌊",
+                        "aliases": ["tidal", "tidal hifi"],
+                    },
+                    "Deezer": {
+                        "icon": "🎧",
+                        "aliases": ["deezer"],
+                    },
+                    "Pandora": {
+                        "icon": "📻",
+                        "aliases": ["pandora"],
+                    },
+                },
+            },
+            "Software y Productividad": {
+                "color": "#10B981",
+                "icon": "💼",
+                "children": {
+                    "Adobe Creative Cloud": {
+                        "icon": "🎨",
+                        "aliases": ["adobe", "adobe creative cloud", "adobe cc", "creative cloud", "cc"],
+                    },
+                    "Adobe Photoshop": {
+                        "icon": "🖼️",
+                        "aliases": ["photoshop", "ps", "adobe photoshop"],
+                    },
+                    "Adobe Premiere": {
+                        "icon": "🎬",
+                        "aliases": ["premiere", "premiere pro", "adobe premiere"],
+                    },
+                    "Adobe Illustrator": {
+                        "icon": "✏️",
+                        "aliases": ["illustrator", "ai", "adobe illustrator"],
+                    },
+                    "Microsoft 365": {
+                        "icon": "📊",
+                        "aliases": ["microsoft 365", "office 365", "office", "ms365", "o365"],
+                    },
+                    "Google Workspace": {
+                        "icon": "📧",
+                        "aliases": ["google workspace", "g suite", "google apps", "gsuite"],
+                    },
+                    "Notion": {
+                        "icon": "📝",
+                        "aliases": ["notion", "notion.so"],
+                    },
+                    "Figma": {
+                        "icon": "🎨",
+                        "aliases": ["figma"],
+                    },
+                    "Sketch": {
+                        "icon": "✏️",
+                        "aliases": ["sketch"],
+                    },
+                    "Canva Pro": {
+                        "icon": "🖌️",
+                        "aliases": ["canva", "canva pro"],
+                    },
+                    "Linear": {
+                        "icon": "📋",
+                        "aliases": ["linear", "linear.app"],
+                    },
+                    "Raycast": {
+                        "icon": "⌨️",
+                        "aliases": ["raycast"],
+                    },
+                    "Obsidian": {
+                        "icon": "📚",
+                        "aliases": ["obsidian"],
+                    },
+                    "Roam Research": {
+                        "icon": "🔗",
+                        "aliases": ["roam", "roam research"],
+                    },
+                    "Bear": {
+                        "icon": "🐻",
+                        "aliases": ["bear"],
+                    },
+                    "Evernote": {
+                        "icon": "🐘",
+                        "aliases": ["evernote"],
+                    },
+                    "Todoist": {
+                        "icon": "✅",
+                        "aliases": ["todoist"],
+                    },
+                    "Any.do": {
+                        "icon": "📅",
+                        "aliases": ["anydo", "any.do"],
+                    },
+                    "TickTick": {
+                        "icon": "⏰",
+                        "aliases": ["ticktick"],
+                    },
+                    "Zoom": {
+                        "icon": "💻",
+                        "aliases": ["zoom", "zoom.us"],
+                    },
+                    "Slack": {
+                        "icon": "💬",
+                        "aliases": ["slack"],
+                    },
+                    "Asana": {
+                        "icon": "📊",
+                        "aliases": ["asana"],
+                    },
+                    "Monday.com": {
+                        "icon": "📅",
+                        "aliases": ["monday", "monday.com"],
+                    },
+                    "Trello": {
+                        "icon": "📋",
+                        "aliases": ["trello"],
+                    },
+                    "Airtable": {
+                        "icon": "📊",
+                        "aliases": ["airtable"],
+                    },
+                },
+            },
+            "Cloud Storage": {
+                "color": "#3B82F6",
+                "icon": "☁️",
+                "children": {
+                    "iCloud": {
+                        "icon": "☁️",
+                        "aliases": ["icloud", "apple cloud", "icloud storage"],
+                    },
+                    "Google One": {
+                        "icon": "📦",
+                        "aliases": ["google one", "google drive", "gdrive", "google cloud storage"],
+                    },
+                    "Dropbox": {
+                        "icon": "📁",
+                        "aliases": ["dropbox"],
+                    },
+                    "OneDrive": {
+                        "icon": "💾",
+                        "aliases": ["onedrive", "microsoft onedrive"],
+                    },
+                    "Box": {
+                        "icon": "📦",
+                        "aliases": ["box", "box.com"],
+                    },
+                    "Mega": {
+                        "icon": "🔐",
+                        "aliases": ["mega", "mega.nz"],
+                    },
+                },
+            },
+            "Gaming": {
+                "color": "#F59E0B",
+                "icon": "🎮",
+                "children": {
+                    "PlayStation Plus": {
+                        "icon": "🎮",
+                        "aliases": ["playstation plus", "ps plus", "ps+", "psn", "playstation network"],
+                    },
+                    "Xbox Game Pass": {
+                        "icon": "🎯",
+                        "aliases": ["xbox game pass", "game pass", "xgp", "xbox"],
+                    },
+                    "Nintendo Switch Online": {
+                        "icon": "🎲",
+                        "aliases": ["nintendo switch online", "nso", "switch online"],
+                    },
+                    "Steam": {
+                        "icon": "🎮",
+                        "aliases": ["steam"],
+                    },
+                    "Epic Games": {
+                        "icon": "🎪",
+                        "aliases": ["epic games", "epic store"],
+                    },
+                    "GOG": {
+                        "icon": "🎮",
+                        "aliases": ["gog", "gog.com"],
+                    },
+                    "EA Play": {
+                        "icon": "⚽",
+                        "aliases": ["ea play", "ea access"],
+                    },
+                    "Ubisoft+": {
+                        "icon": "🗡️",
+                        "aliases": ["ubisoft+", "ubisoft plus", "uplay"],
+                    },
+                    "Twitch": {
+                        "icon": "📺",
+                        "aliases": ["twitch", "twitch prime", "twitch subscription"],
+                    },
+                },
+            },
+            "Desarrollo y DevOps": {
+                "color": "#6366F1",
+                "icon": "💻",
+                "children": {
+                    "GitHub Copilot": {
+                        "icon": "🤖",
+                        "aliases": ["github copilot", "copilot", "gh copilot"],
+                    },
+                    "AWS": {
+                        "icon": "☁️",
+                        "aliases": ["aws", "amazon web services", "amazon aws"],
+                    },
+                    "DigitalOcean": {
+                        "icon": "🌊",
+                        "aliases": ["digitalocean", "digital ocean", "do"],
+                    },
+                    "Vercel": {
+                        "icon": "▲",
+                        "aliases": ["vercel"],
+                    },
+                    "Netlify": {
+                        "icon": "🌐",
+                        "aliases": ["netlify"],
+                    },
+                    "Railway": {
+                        "icon": "🚂",
+                        "aliases": ["railway", "railway.app"],
+                    },
+                    "Heroku": {
+                        "icon": "💜",
+                        "aliases": ["heroku"],
+                    },
+                    "Replit": {
+                        "icon": "💻",
+                        "aliases": ["replit"],
+                    },
+                },
+            },
+            "IA y Herramientas": {
+                "color": "#8B5CF6",
+                "icon": "🤖",
+                "children": {
+                    "ChatGPT Plus": {
+                        "icon": "💬",
+                        "aliases": ["chatgpt plus", "chatgpt", "openai", "gpt plus", "chat gpt"],
+                    },
+                    "Claude Pro": {
+                        "icon": "🧠",
+                        "aliases": ["claude", "claude pro", "anthropic"],
+                    },
+                    "Midjourney": {
+                        "icon": "🎨",
+                        "aliases": ["midjourney", "mj"],
+                    },
+                    "RunwayML": {
+                        "icon": "🎬",
+                        "aliases": ["runway", "runwayml"],
+                    },
+                    "Perplexity": {
+                        "icon": "🔍",
+                        "aliases": ["perplexity", "perplexity ai"],
+                    },
+                },
+            },
+            "Finanzas y Productividad Financiera": {
+                "color": "#10B981",
+                "icon": "💰",
+                "children": {
+                    "YNAB": {
+                        "icon": "📊",
+                        "aliases": ["ynab", "you need a budget"],
+                    },
+                    "Mint": {
+                        "icon": "💚",
+                        "aliases": ["mint"],
+                    },
+                    "PocketGuard": {
+                        "icon": "🛡️",
+                        "aliases": ["pocketguard"],
+                    },
+                    "Simplifi": {
+                        "icon": "📈",
+                        "aliases": ["simplifi", "quicken simplifi"],
+                    },
+                    "Copilot Money": {
+                        "icon": "💰",
+                        "aliases": ["copilot", "copilot money"],
+                    },
+                },
+            },
         },
     },
     "Otros Gastos": {

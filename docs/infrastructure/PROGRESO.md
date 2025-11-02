@@ -155,11 +155,11 @@ Total archivos: 11 (9 .tf + 1 .sh + 1 .md)
 1. ⚠️ **Crear EC2 Key Pair en AWS Console**
    ```bash
    # Ir a: EC2 → Key Pairs → Create key pair
-   # Nombre: luppa-dev-key
+   # Nombre: myproject.dev-key
    # Type: RSA
    # Format: .pem
-   # Guardar archivo: ~/.ssh/luppa-dev-key.pem
-   # chmod 400 ~/.ssh/luppa-dev-key.pem
+   # Guardar archivo: ~/.ssh/myproject.dev-key.pem
+   # chmod 400 ~/.ssh/myproject.dev-key.pem
    ```
 
 2. ⚠️ **Definir password de RDS en terraform.tfvars**

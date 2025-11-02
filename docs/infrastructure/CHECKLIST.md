@@ -13,25 +13,25 @@
 # 1. Ir a: https://console.aws.amazon.com/ec2/
 # 2. Sidebar → Network & Security → Key Pairs
 # 3. Click "Create key pair"
-# 4. Name: luppa-dev-key
+# 4. Name: myproject.dev-key
 # 5. Key pair type: RSA
 # 6. Private key format: .pem
 # 7. Click "Create key pair"
-# 8. Guardar archivo en ~/.ssh/luppa-dev-key.pem
+# 8. Guardar archivo en ~/.ssh/myproject.dev-key.pem
 
 # Opción B: Desde AWS CLI
 aws ec2 create-key-pair \
-  --key-name luppa-dev-key \
+  --key-name myproject.dev-key \
   --query 'KeyMaterial' \
-  --output text > ~/.ssh/luppa-dev-key.pem
+  --output text > ~/.ssh/myproject.dev-key.pem
 
 # Dar permisos correctos
-chmod 400 ~/.ssh/luppa-dev-key.pem
+chmod 400 ~/.ssh/myproject.dev-key.pem
 ```
 
 **Verificar:**
 ```bash
-ls -la ~/.ssh/luppa-dev-key.pem
+ls -la ~/.ssh/myproject.dev-key.pem
 # Debe mostrar: -r-------- (solo lectura para ti)
 ```
 
@@ -49,7 +49,7 @@ nano terraform/environments/dev/terraform.tfvars
 **Descomentar y configurar:**
 ```hcl
 # Descomenta esta línea:
-ec2_key_name = "luppa-dev-key"
+ec2_key_name = "myproject.dev-key"
 
 # Descomenta y define un password SEGURO:
 db_password = "TuPasswordSuperSeguro123!"
@@ -210,7 +210,7 @@ terraform output -raw how_to_connect
 IP=$(terraform output -raw ec2_public_ip)
 
 # Conectar
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@$IP
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@$IP
 ```
 
 ### **Verificar que el setup funcionó:**
@@ -258,8 +258,8 @@ terraform validate
 Antes de ejecutar `terraform apply`, verifica:
 
 - [ ] ✅ AWS CLI configurado (`aws sts get-caller-identity`)
-- [ ] ✅ Key pair creado en AWS (`luppa-dev-key`)
-- [ ] ✅ Key pair descargado (`~/.ssh/luppa-dev-key.pem`)
+- [ ] ✅ Key pair creado en AWS (`myproject.dev-key`)
+- [ ] ✅ Key pair descargado (`~/.ssh/myproject.dev-key.pem`)
 - [ ] ✅ Permisos del key pair correctos (`chmod 400`)
 - [ ] ✅ Password definido en `terraform.tfvars`
 - [ ] ✅ Key name definido en `terraform.tfvars`

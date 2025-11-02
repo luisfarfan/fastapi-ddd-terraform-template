@@ -83,9 +83,9 @@ Comida
 ### **PARTE 4: API para App Móvil** 📱
 
 #### **5. Endpoints Móviles**
-- ✅ `GET /api/v1/mobile/expenses` - Lista paginada con filtros
-- ✅ `GET /api/v1/mobile/expenses/stats` - Dashboard/Estadísticas
-- ✅ `GET /api/v1/mobile/expenses/{id}` - Detalle completo
+- ✅ `GET /api/v1/expenses` - Lista paginada con filtros
+- ✅ `GET /api/v1/expenses/stats` - Dashboard/Estadísticas
+- ✅ `GET /api/v1/expenses/{id}` - Detalle completo
 
 **Features:**
 - ✅ Paginación eficiente
@@ -125,9 +125,9 @@ database/     → RDS PostgreSQL db.t3.micro
 
 ### **Base de Datos:**
 ```
-✅ src/luppa/db/models/currency.py
-✅ src/luppa/db/models/category.py (actualizado)
-✅ src/luppa/db/models/expense.py (actualizado)
+✅ src/myproject.db/models/currency.py
+✅ src/myproject.db/models/category.py (actualizado)
+✅ src/myproject.db/models/expense.py (actualizado)
 ✅ scripts/seed_currencies.py
 ✅ scripts/seed_global_categories.py
 ✅ alembic/versions/xxx_add_currencies.py
@@ -135,8 +135,8 @@ database/     → RDS PostgreSQL db.t3.micro
 
 ### **Redis y Cache:**
 ```
-✅ src/luppa/core/cache.py
-✅ src/luppa/services/category_cache.py
+✅ src/myproject.core/cache.py
+✅ src/myproject.services/category_cache.py
 ✅ docker-compose.yml (actualizado - Redis)
 ✅ pyproject.toml (redis = "^5.0.0")
 ✅ env.example (REDIS_URL)
@@ -144,14 +144,14 @@ database/     → RDS PostgreSQL db.t3.micro
 
 ### **OpenAI Mejorado:**
 ```
-✅ src/luppa/services/openai_service.py (prompt dinámico)
+✅ src/myproject.services/openai_service.py (prompt dinámico)
 ```
 
 ### **API Móvil:**
 ```
-✅ src/luppa/api/schemas/expense.py (6 nuevos schemas)
-✅ src/luppa/api/routes/expenses_mobile.py
-✅ src/luppa/api/main.py (nuevo router)
+✅ src/myproject.api/schemas/expense.py (6 nuevos schemas)
+✅ src/myproject.api/routes/expenses_mobile.py
+✅ src/myproject.api/main.py (nuevo router)
 ✅ docs/API_MOBILE.md
 ```
 
@@ -412,7 +412,7 @@ Tienes trabajo para varios commits:
 
 ### **Commit 1: Base de datos**
 ```bash
-git add src/luppa/db/models/
+git add src/myproject.db/models/
 git add alembic/versions/
 git add scripts/seed_*.py
 
@@ -429,8 +429,8 @@ git commit -m "feat(db): add global categories and currencies
 
 ### **Commit 2: Redis y Cache**
 ```bash
-git add src/luppa/core/cache.py
-git add src/luppa/services/category_cache.py
+git add src/myproject.core/cache.py
+git add src/myproject.services/category_cache.py
 git add docker-compose.yml
 git add pyproject.toml
 
@@ -445,7 +445,7 @@ git commit -m "feat(cache): add Redis cache for categories and currencies
 
 ### **Commit 3: ChatGPT Dinámico**
 ```bash
-git add src/luppa/services/openai_service.py
+git add src/myproject.services/openai_service.py
 
 git commit -m "feat(ai): optimize ChatGPT prompt with dynamic data
 
@@ -459,16 +459,16 @@ git commit -m "feat(ai): optimize ChatGPT prompt with dynamic data
 
 ### **Commit 4: API Móvil**
 ```bash
-git add src/luppa/api/schemas/expense.py
-git add src/luppa/api/routes/expenses_mobile.py
-git add src/luppa/api/main.py
+git add src/myproject.api/schemas/expense.py
+git add src/myproject.api/routes/expenses_mobile.py
+git add src/myproject.api/main.py
 git add docs/API_MOBILE.md
 
 git commit -m "feat(api): add mobile-optimized expenses endpoints
 
-- Add GET /mobile/expenses with pagination and filters
-- Add GET /mobile/expenses/stats for dashboard
-- Add GET /mobile/expenses/{id} for detail view
+- Add GET /expenses with pagination and filters
+- Add GET /expenses/stats for dashboard
+- Add GET /expenses/{id} for detail view
 - Support filtering by date, merchant, category, currency
 - Support text search in title/notes
 - Add currency breakdown and totals

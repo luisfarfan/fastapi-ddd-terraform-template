@@ -7,7 +7,7 @@ API especializada para consumo desde aplicaciones móviles (Flutter/React Native
 ## 🎯 **Base URL**
 
 ```
-https://api.luppa.app/api/v1/mobile/expenses
+https://myproject.pi.duckdns.org/api/v1/expenses
 ```
 
 **Autenticación:** Todas las rutas requieren token JWT en el header:
@@ -22,7 +22,7 @@ Authorization: Bearer {token}
 ### **1. Listar Gastos (con paginación y filtros)**
 
 ```http
-GET /api/v1/mobile/expenses
+GET /api/v1/expenses
 ```
 
 #### **Query Parameters:**
@@ -79,19 +79,19 @@ GET /api/v1/mobile/expenses
 
 ```bash
 # Obtener últimos 20 gastos
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses" \
+curl -X GET "http://localhost:8000/api/v1/expenses" \
   -H "Authorization: Bearer {token}"
 
 # Filtrar por fecha
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses?start_date=2025-10-01&end_date=2025-10-31" \
+curl -X GET "http://localhost:8000/api/v1/expenses?start_date=2025-10-01&end_date=2025-10-31" \
   -H "Authorization: Bearer {token}"
 
 # Buscar por texto
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses?search=pardo" \
+curl -X GET "http://localhost:8000/api/v1/expenses?search=pardo" \
   -H "Authorization: Bearer {token}"
 
 # Filtrar por merchant y ordenar por monto
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses?merchant_id={uuid}&sort_by=amount&sort_order=desc" \
+curl -X GET "http://localhost:8000/api/v1/expenses?merchant_id={uuid}&sort_by=amount&sort_order=desc" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -100,7 +100,7 @@ curl -X GET "http://localhost:8000/api/v1/mobile/expenses?merchant_id={uuid}&sor
 ### **2. Detalle de Gasto**
 
 ```http
-GET /api/v1/mobile/expenses/{expense_id}
+GET /api/v1/expenses/{expense_id}
 ```
 
 #### **Response:**
@@ -113,7 +113,7 @@ GET /api/v1/mobile/expenses/{expense_id}
   "spent_at": "2025-10-18T19:30:00",
   "title": "Cena en Pardo's",
   "notes": "Pollo a la brasa con papas",
-  "photo_url": "https://cdn.luppa.app/photos/xyz.jpg",
+  "photo_url": "https://cdn.myproject.app/photos/xyz.jpg",
   "merchant": {
     "id": "merchant-uuid",
     "display_name": "Pardo's Chicken",
@@ -144,7 +144,7 @@ GET /api/v1/mobile/expenses/{expense_id}
 #### **Ejemplo de Uso:**
 
 ```bash
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses/{expense_id}" \
+curl -X GET "http://localhost:8000/api/v1/expenses/{expense_id}" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -153,7 +153,7 @@ curl -X GET "http://localhost:8000/api/v1/mobile/expenses/{expense_id}" \
 ### **3. Estadísticas para Dashboard**
 
 ```http
-GET /api/v1/mobile/expenses/stats
+GET /api/v1/expenses/stats
 ```
 
 #### **Query Parameters:**
@@ -226,15 +226,15 @@ GET /api/v1/mobile/expenses/stats
 
 ```bash
 # Estadísticas de últimos 30 días
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses/stats" \
+curl -X GET "http://localhost:8000/api/v1/expenses/stats" \
   -H "Authorization: Bearer {token}"
 
 # Estadísticas de últimos 7 días
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses/stats?days=7" \
+curl -X GET "http://localhost:8000/api/v1/expenses/stats?days=7" \
   -H "Authorization: Bearer {token}"
 
 # Estadísticas de un mes específico
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses/stats?start_date=2025-10-01&end_date=2025-10-31" \
+curl -X GET "http://localhost:8000/api/v1/expenses/stats?start_date=2025-10-01&end_date=2025-10-31" \
   -H "Authorization: Bearer {token}"
 ```
 
@@ -246,7 +246,7 @@ curl -X GET "http://localhost:8000/api/v1/mobile/expenses/stats?start_date=2025-
 
 ```dart
 // 1. Obtener estadísticas del mes actual
-GET /api/v1/mobile/expenses/stats?days=30
+GET /api/v1/expenses/stats?days=30
 
 // Mostrar:
 // - Total gastado: S/1,250.50
@@ -259,7 +259,7 @@ GET /api/v1/mobile/expenses/stats?days=30
 
 ```dart
 // 2. Obtener lista paginada
-GET /api/v1/mobile/expenses?page=1&page_size=20&sort_by=spent_at&sort_order=desc
+GET /api/v1/expenses?page=1&page_size=20&sort_by=spent_at&sort_order=desc
 
 // Mostrar:
 // - Cards con: merchant_name, amount, category_icon
@@ -271,20 +271,20 @@ GET /api/v1/mobile/expenses?page=1&page_size=20&sort_by=spent_at&sort_order=desc
 
 ```dart
 // 3. Filtrar por rango de fechas
-GET /api/v1/mobile/expenses?start_date=2025-10-01&end_date=2025-10-31
+GET /api/v1/expenses?start_date=2025-10-01&end_date=2025-10-31
 
 // 4. Filtrar por categoría
-GET /api/v1/mobile/expenses?category_id={uuid}
+GET /api/v1/expenses?category_id={uuid}
 
 // 5. Buscar por texto
-GET /api/v1/mobile/expenses?search=pardo
+GET /api/v1/expenses?search=pardo
 ```
 
 ### **Detalle de Gasto:**
 
 ```dart
 // 6. Ver detalle completo
-GET /api/v1/mobile/expenses/{expense_id}
+GET /api/v1/expenses/{expense_id}
 
 // Mostrar:
 // - Toda la info completa
@@ -297,7 +297,7 @@ GET /api/v1/mobile/expenses/{expense_id}
 
 ```dart
 // 7. Ver todos los gastos en un merchant
-GET /api/v1/mobile/expenses?merchant_id={uuid}&sort_by=spent_at&sort_order=desc
+GET /api/v1/expenses?merchant_id={uuid}&sort_by=spent_at&sort_order=desc
 
 // Mostrar:
 // - Historial de visitas
@@ -496,7 +496,7 @@ GET /api/v1/merchants   // Cachear 1h
 
 ```dart
 class ExpenseService {
-  final String baseUrl = "http://localhost:8000/api/v1/mobile/expenses";
+  final String baseUrl = "http://localhost:8000/api/v1/expenses";
 
   Future<ExpenseListResponse> getExpenses({
     int page = 1,
@@ -551,9 +551,9 @@ class ExpenseService {
 
 | Endpoint | Método | Uso Principal |
 |----------|--------|---------------|
-| `/api/v1/mobile/expenses` | GET | Lista paginada con filtros |
-| `/api/v1/mobile/expenses/{id}` | GET | Detalle completo de 1 gasto |
-| `/api/v1/mobile/expenses/stats` | GET | Dashboard/Estadísticas |
+| `/api/v1/expenses` | GET | Lista paginada con filtros |
+| `/api/v1/expenses/{id}` | GET | Detalle completo de 1 gasto |
+| `/api/v1/expenses/stats` | GET | Dashboard/Estadísticas |
 
 **Características:**
 - ✅ Paginación eficiente

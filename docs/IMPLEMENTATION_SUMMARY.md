@@ -254,7 +254,7 @@ user.corrects("pardos" → "Comida > Restaurantes")
 ## 🗂️ **Archivos Creados:**
 
 ```
-src/luppa/db/models/
+src/myproject.db/models/
 ├── audio_message.py        🆕 Nuevo modelo completo
 
 scripts/
@@ -421,10 +421,10 @@ AUTO_CREATE_MERCHANTS=true
 
 ```bash
 # 1. Ver las tablas creadas
-docker exec luppa_postgres psql -U postgres -d luppa -c "\dt"
+docker exec myproject.postgres psql -U postgres -d myproject.-c "\dt"
 
 # 2. Ver estructura de audio_messages
-docker exec luppa_postgres psql -U postgres -d luppa -c "\d audio_messages"
+docker exec myproject.postgres psql -U postgres -d myproject.-c "\d audio_messages"
 
 # 3. Crear usuario de prueba con categorías
 poetry run python scripts/init_db.py

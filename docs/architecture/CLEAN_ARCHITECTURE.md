@@ -7,7 +7,7 @@
 ## 📐 **Estructura del Proyecto**
 
 ```
-src/luppa/
+src/myproject.
 ├── domain/                          # ⭐ CAPA DE DOMINIO (Core)
 │   ├── entities/                    # Entidades de dominio (lógica de negocio)
 │   │   ├── expense.py              # ExpenseEntity

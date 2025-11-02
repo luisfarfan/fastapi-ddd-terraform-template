@@ -18,7 +18,7 @@ NC='\033[0m'
 cd "$(dirname "$0")/../environments/dev"
 
 EC2_IP=$(terraform output -raw ec2_public_ip)
-KEY_PATH="$HOME/.ssh/luppa-dev-key.pem"
+KEY_PATH="$HOME/.ssh/myproject.dev-key.pem"
 DB_ENDPOINT=$(terraform output -raw db_address)
 DB_PASSWORD="LuppaDevSecure2025!"
 
@@ -49,7 +49,7 @@ cd /Users/lucho/projects/luppa
 
 rsync -avz --exclude-from='.dockerignore' \
   -e "ssh -i $KEY_PATH" \
-  . ubuntu@"$EC2_IP":/opt/luppa/
+  . ubuntu@"$EC2_IP":/opt/myproject.
 
 echo -e "${GREEN}✓ Proyecto copiado${NC}"
 echo ""
@@ -61,7 +61,7 @@ echo -e "${YELLOW}[3/8] Building Docker image en EC2...${NC}"
 
 ssh -i "$KEY_PATH" ubuntu@"$EC2_IP" << 'EOF'
 cd /opt/luppa
-sudo docker build -t luppa:latest .
+sudo docker build -t myproject.latest .
 echo "✅ Docker image built"
 EOF
 
@@ -121,8 +121,8 @@ cd /opt/luppa
 sudo docker run --rm \
   --env-file .env \
   --network host \
-  luppa:latest \
-  sh -c "PGPASSWORD=${DB_PASSWORD} psql -h ${DB_ENDPOINT} -U postgres -d luppa -c 'CREATE EXTENSION IF NOT EXISTS citext;'" || echo "Extensión ya existe o error (no crítico)"
+  myproject.latest \
+  sh -c "PGPASSWORD=${DB_PASSWORD} psql -h ${DB_ENDPOINT} -U postgres -d myproject.-c 'CREATE EXTENSION IF NOT EXISTS citext;'" || echo "Extensión ya existe o error (no crítico)"
 EOF
 
 echo ""
@@ -137,7 +137,7 @@ cd /opt/luppa
 sudo docker run --rm \
   --env-file .env \
   --network host \
-  luppa:latest \
+  myproject.latest \
   poetry run alembic upgrade head
 
 echo "✅ Migraciones aplicadas"
@@ -157,14 +157,14 @@ cd /opt/luppa
 sudo docker run --rm \
   --env-file .env \
   --network host \
-  luppa:latest \
+  myproject.latest \
   poetry run python scripts/seed_global_categories.py
 
 # Seed monedas
 sudo docker run --rm \
   --env-file .env \
   --network host \
-  luppa:latest \
+  myproject.latest \
   poetry run python scripts/seed_currencies.py
 
 echo "✅ Seeds completados"
@@ -181,21 +181,21 @@ ssh -i "$KEY_PATH" ubuntu@"$EC2_IP" << 'EOF'
 cd /opt/luppa
 
 # Detener contenedor anterior si existe
-sudo docker rm -f luppa-api 2>/dev/null || true
+sudo docker rm -f myproject.api 2>/dev/null || true
 
 # Iniciar nueva instancia
 sudo docker run -d \
-  --name luppa-api \
+  --name myproject.api \
   --restart always \
   -p 8000:8000 \
   --env-file .env \
-  luppa:latest
+  myproject.latest
 
 # Esperar 5 segundos
 sleep 5
 
 # Ver logs
-sudo docker logs luppa-api | tail -20
+sudo docker logs myproject.api | tail -20
 
 echo ""
 echo "✅ API iniciada"
@@ -221,13 +221,13 @@ if curl -s "http://$EC2_IP/api/v1/health" | grep -q "ok"; then
     echo -e "${GREEN}✅ API respondiendo correctamente!${NC}"
 else
     echo -e "${RED}⚠️ API aún no responde (puede tardar 1-2 min en iniciar)${NC}"
-    echo "Ver logs: ssh -i $KEY_PATH ubuntu@$EC2_IP 'sudo docker logs -f luppa-api'"
+    echo "Ver logs: ssh -i $KEY_PATH ubuntu@$EC2_IP 'sudo docker logs -f myproject.api'"
 fi
 
 echo ""
 echo -e "${GREEN}Comandos útiles:${NC}"
-echo "  Ver logs:    ssh -i $KEY_PATH ubuntu@$EC2_IP 'sudo docker logs -f luppa-api'"
-echo "  Reiniciar:   ssh -i $KEY_PATH ubuntu@$EC2_IP 'sudo docker restart luppa-api'"
+echo "  Ver logs:    ssh -i $KEY_PATH ubuntu@$EC2_IP 'sudo docker logs -f myproject.api'"
+echo "  Reiniciar:   ssh -i $KEY_PATH ubuntu@$EC2_IP 'sudo docker restart myproject.api'"
 echo "  SSH:         ssh -i $KEY_PATH ubuntu@$EC2_IP"
 echo ""
 

@@ -19,7 +19,7 @@ Check if the API is running.
 {
   "status": "healthy",
   "timestamp": "2025-10-18T10:30:00Z",
-  "service": "luppa-api"
+  "service": "myproject.api"
 }
 ```
 

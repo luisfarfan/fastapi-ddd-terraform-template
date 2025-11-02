@@ -29,7 +29,7 @@ Cursor/VSCode debería pedirte instalar la extensión `Python` y `Debugpy`. Si n
 #### **Paso 3: Ejemplo Práctico**
 
 ```python
-# En src/luppa/api/routes/expenses.py
+# En src/myproject.api/routes/expenses.py
 
 @router.post("/from-text", ...)
 async def create_expense_from_text(...):
@@ -153,7 +153,7 @@ async def create_expense_from_text(data: ExpenseFromText, ...):
 ### **2. Debug Database Queries:**
 
 ```python
-from luppa.db.session import async_engine
+from myproject.db.session import async_engine
 
 # En config.py, activa echo
 async_engine = create_async_engine(
@@ -231,7 +231,7 @@ Imprime sin detener el código.
 ### **Setup logging:**
 
 ```python
-# src/luppa/core/logging.py
+# src/myproject.core/logging.py
 import logging
 import sys
 
@@ -244,13 +244,13 @@ logging.basicConfig(
     ]
 )
 
-logger = logging.getLogger("luppa")
+logger = logging.getLogger("myproject.)
 ```
 
 ### **Usar en tu código:**
 
 ```python
-from luppa.core.logging import logger
+from myproject.core.logging import logger
 
 @router.post("/from-text")
 async def create_expense_from_text(...):
@@ -299,7 +299,7 @@ async def create_expense_from_text(...):
 ### **1. Pon breakpoints:**
 
 ```python
-# src/luppa/services/openai_service.py - línea 50
+# src/myproject.services/openai_service.py - línea 50
 async def extract_expense_data_from_text(text: str, user_email: str):
     prompt = f"""..."""
 
@@ -416,7 +416,7 @@ Se actualizan en cada paso.
 
 ## 🎬 **Pruébalo Ahora:**
 
-1. Abre `src/luppa/api/routes/expenses.py`
+1. Abre `src/myproject.api/routes/expenses.py`
 2. Pon un breakpoint en línea 71: `expense = await create_expense_from_gpt_data(...)`
 3. Presiona `F5`
 4. Selecciona "FastAPI: Run and Debug"

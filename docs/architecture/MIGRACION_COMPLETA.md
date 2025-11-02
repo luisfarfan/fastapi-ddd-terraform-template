@@ -198,8 +198,8 @@ Ahora: ¿Dónde está la lógica de crear expense?
 | `GET /setup` | ✅ | Clean Arch |
 | `GET /categories` | ✅ | Repositories |
 | `GET /merchants` | ✅ | Repositories |
-| `GET /mobile/expenses` | ⚠️ | Legacy (funciona) |
-| `GET /mobile/expenses/stats` | ⚠️ | Legacy (funciona) |
+| `GET /expenses` | ✅ | Clean Architecture |
+| `GET /expenses/stats` | ✅ | Clean Architecture |
 
 **Nota:** Los endpoints "mobile" funcionan con repositories directamente (están OK para MVP).
 
@@ -259,9 +259,9 @@ tests/infrastructure/repositories/test_expense_repository.py
 
 ### **Migrar Endpoints Restantes:**
 ```
-mobile/expenses → Use Case GetExpensesForUser
-mobile/expenses/{id} → Use Case GetExpenseById
-mobile/expenses/stats → Use Case GetExpenseStats
+expenses → Use Case GetExpensesWithFilters
+expenses/{id} → Use Case GetExpenseById
+expenses/stats → Use Case GetExpenseStats
 ```
 
 ### **Domain Services (Si se necesitan):**

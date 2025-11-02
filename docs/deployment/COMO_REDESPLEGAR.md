@@ -30,7 +30,7 @@
 cd /Users/lucho/projects/luppa
 
 # Hacer cambios en el código
-code src/luppa/...
+code src/myproject....
 
 # Probar localmente
 make dev
@@ -54,23 +54,23 @@ git push origin main
 
 # O manualmente:
 # 1. Sync código
-rsync -avz ... ubuntu@EC2:/opt/luppa/
+rsync -avz ... ubuntu@EC2:/opt/myproject.
 
 # 2. Rebuild
-ssh ubuntu@EC2 "cd /opt/luppa && sudo docker build -t luppa:latest ."
+ssh ubuntu@EC2 "cd /opt/myproject.&& sudo docker build -t myproject.latest ."
 
 # 3. Restart
-ssh ubuntu@EC2 "sudo docker restart luppa-api"
+ssh ubuntu@EC2 "sudo docker restart myproject.api"
 ```
 
 ### **Paso 4: Verificar**
 
 ```bash
 # Health check
-curl https://luppaapi.duckdns.org/api/v1/health
+curl https://myproject.pi.duckdns.org/api/v1/health
 
 # Swagger UI
-open https://luppaapi.duckdns.org/docs
+open https://myproject.pi.duckdns.org/docs
 ```
 
 ---

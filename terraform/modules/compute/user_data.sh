@@ -87,7 +87,7 @@ cd /opt/luppa
 # 6. CONFIGURE NGINX
 # ============================================================
 echo "[6/7] Configuring Nginx as reverse proxy..."
-cat > /etc/nginx/sites-available/luppa << 'EOF'
+cat > /etc/nginx/sites-available/myproject.<< 'EOF'
 server {
     listen 80;
     server_name _;
@@ -116,7 +116,7 @@ server {
 EOF
 
 # Enable site
-ln -sf /etc/nginx/sites-available/luppa /etc/nginx/sites-enabled/
+ln -sf /etc/nginx/sites-available/myproject./etc/nginx/sites-enabled/
 rm -f /etc/nginx/sites-enabled/default
 
 # Test and reload Nginx
@@ -129,7 +129,7 @@ echo "✓ Nginx configured successfully"
 # 7. CREATE SYSTEMD SERVICE (para auto-start de FastAPI)
 # ============================================================
 echo "[7/7] Creating systemd service..."
-cat > /etc/systemd/system/luppa.service << 'EOF'
+cat > /etc/systemd/system/myproject.service << 'EOF'
 [Unit]
 Description=Luppa FastAPI Application
 After=docker.service
@@ -142,7 +142,7 @@ Restart=always
 RestartSec=10
 
 # Este comando lo actualizaremos cuando hagamos el deploy
-ExecStart=/usr/bin/docker run --name luppa-api -p 8000:8000 luppa:latest
+ExecStart=/usr/bin/docker run --name myproject.api -p 8000:8000 myproject.latest
 
 [Install]
 WantedBy=multi-user.target
@@ -168,6 +168,6 @@ echo ""
 echo "Next steps:"
 echo "  1. Build and push Docker image to ECR"
 echo "  2. Pull image on EC2"
-echo "  3. Start luppa.service"
+echo "  3. Start myproject.service"
 echo ""
 

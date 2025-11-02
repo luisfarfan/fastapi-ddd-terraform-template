@@ -3,11 +3,11 @@ version: '3.8'
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: luppa_postgres
+    container_name: myproject_postgres
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: luppa
+      POSTGRES_DB: myproject
     ports:
       - "5433:5432"
     volumes:
@@ -21,9 +21,9 @@ services:
   # Optional: pgAdmin for database management
   pgadmin:
     image: dpage/pgadmin4:latest
-    container_name: luppa_pgadmin
+    container_name: myproject_pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@luppa.local
+      PGADMIN_DEFAULT_EMAIL: admin@myproject.local
       PGADMIN_DEFAULT_PASSWORD: admin
       PGADMIN_CONFIG_SERVER_MODE: 'False'
     ports:
@@ -36,7 +36,7 @@ services:
   # Redis for caching
   redis:
     image: redis:7-alpine
-    container_name: luppa_redis
+    container_name: myproject_redis
     ports:
       - "6379:6379"
     volumes:

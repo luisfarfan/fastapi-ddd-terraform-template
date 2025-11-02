@@ -482,7 +482,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
 
     // Call mobile expenses API with filters
     final response = await http.get(
-      Uri.parse('$baseUrl/mobile/expenses')
+      Uri.parse('$baseUrl/expenses')
           .replace(queryParameters: queryParams),
       headers: {'Authorization': 'Bearer $token'},
     );

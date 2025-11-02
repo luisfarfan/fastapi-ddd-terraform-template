@@ -95,7 +95,7 @@ echo -e "${YELLOW}[1/6] Updating version in files...${NC}"
 sed -i '' "s/version = \"$CURRENT_VERSION\"/version = \"$NEW_VERSION\"/" pyproject.toml
 
 # Update config.py
-sed -i '' "s/api_version: str = \"$CURRENT_VERSION\"/api_version: str = \"$NEW_VERSION\"/" src/luppa/core/config.py
+sed -i '' "s/api_version: str = \"$CURRENT_VERSION\"/api_version: str = \"$NEW_VERSION\"/" src/myproject.core/config.py
 
 echo -e "${GREEN}✓ Version updated in pyproject.toml and config.py${NC}"
 echo ""
@@ -105,7 +105,7 @@ echo ""
 # ============================================================
 echo -e "${YELLOW}[2/6] Committing version bump...${NC}"
 
-git add pyproject.toml src/luppa/core/config.py
+git add pyproject.toml src/myproject.core/config.py
 git commit -m "chore: bump version to $NEW_VERSION"
 
 echo -e "${GREEN}✓ Version bump committed${NC}"
@@ -166,10 +166,10 @@ echo -e "${GREEN}========================================${NC}"
 echo ""
 echo "Next steps:"
 echo "  1. GitHub Actions will create the release"
-echo "  2. View at: https://github.com/luisfarfan/luppa-api/releases"
+echo "  2. View at: https://github.com/luisfarfan/myproject.api/releases"
 echo "  3. Deploy will trigger automatically"
 echo ""
 echo "API version endpoint:"
-echo "  curl https://luppaapi.duckdns.org/api/v1/version"
+echo "  curl https://myproject.pi.duckdns.org/api/v1/version"
 echo ""
 

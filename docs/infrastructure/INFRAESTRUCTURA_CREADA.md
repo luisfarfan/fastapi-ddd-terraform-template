@@ -19,7 +19,7 @@ Región:          us-east-1a (N. Virginia)
 
 ### **RDS - PostgreSQL**
 ```
-Endpoint:        luppa-dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432
+Endpoint:        myproject.dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432
 Database:        luppa
 Usuario:         postgres
 Password:        LuppaDevSecure2025!
@@ -64,7 +64,7 @@ Redis SG: sg-00fc9b7ed464ce9a0
 
 ### **1. SSH al EC2:**
 ```bash
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 ```
 
 ### **2. Ver el progreso del setup automático:**
@@ -100,7 +100,7 @@ redis-cli ping  # Debería retornar: PONG
 cd /Users/lucho/projects/luppa
 
 # Copiar todo el proyecto
-scp -r -i ~/.ssh/luppa-dev-key.pem . ubuntu@54.157.235.159:/opt/luppa/
+scp -r -i ~/.ssh/myproject.dev-key.pem . ubuntu@54.157.235.159:/opt/myproject.
 ```
 
 ### **Paso 2: Crear Dockerfile** (si no existe)
@@ -125,25 +125,25 @@ RUN pip install poetry && \
 EXPOSE 8000
 
 # Comando de inicio
-CMD ["uvicorn", "luppa.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "myproject.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 ### **Paso 3: SSH y Build**
 ```bash
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 
 # Dentro del EC2
 cd /opt/luppa
 
 # Build image
-sudo docker build -t luppa:latest .
+sudo docker build -t myproject.latest .
 ```
 
 ### **Paso 4: Crear .env**
 ```bash
-cat > /opt/luppa/.env << 'EOF'
+cat > /opt/myproject..env << 'EOF'
 # Database
-DATABASE_URL=postgresql://postgres:LuppaDevSecure2025!@luppa-dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432/luppa
+DATABASE_URL=postgresql://postgres:LuppaDevSecure2025!@myproject.dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432/luppa
 
 # Redis (local)
 REDIS_URL=redis://localhost:6379/0
@@ -171,14 +171,14 @@ EOF
 sudo docker run --rm \
   --env-file .env \
   --network host \
-  luppa:latest \
-  sh -c "apt-get update && apt-get install -y postgresql-client && psql postgresql://postgres:LuppaDevSecure2025!@luppa-dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432/luppa -c 'CREATE EXTENSION IF NOT EXISTS citext;'"
+  myproject.latest \
+  sh -c "apt-get update && apt-get install -y postgresql-client && psql postgresql://postgres:LuppaDevSecure2025!@myproject.dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432/myproject.-c 'CREATE EXTENSION IF NOT EXISTS citext;'"
 
 # Aplicar migraciones
 sudo docker run --rm \
   --env-file .env \
   --network host \
-  luppa:latest \
+  myproject.latest \
   poetry run alembic upgrade head
 ```
 
@@ -188,28 +188,28 @@ sudo docker run --rm \
 sudo docker run --rm \
   --env-file .env \
   --network host \
-  luppa:latest \
+  myproject.latest \
   poetry run python scripts/seed_global_categories.py
 
 # Monedas
 sudo docker run --rm \
   --env-file .env \
   --network host \
-  luppa:latest \
+  myproject.latest \
   poetry run python scripts/seed_currencies.py
 ```
 
 ### **Paso 7: Iniciar API**
 ```bash
 sudo docker run -d \
-  --name luppa-api \
+  --name myproject.api \
   --restart always \
   -p 8000:8000 \
   --env-file .env \
-  luppa:latest
+  myproject.latest
 
 # Ver logs
-sudo docker logs -f luppa-api
+sudo docker logs -f myproject.api
 ```
 
 ### **Paso 8: Verificar**
@@ -246,14 +246,14 @@ Después:    ~$27/mes
 
 ### **SSH:**
 ```
-Key pair:  luppa-dev-key
-Ubicación: ~/.ssh/luppa-dev-key.pem
-Comando:   ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+Key pair:  myproject.dev-key
+Ubicación: ~/.ssh/myproject.dev-key.pem
+Comando:   ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 ```
 
 ### **PostgreSQL:**
 ```
-Host:      luppa-dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com
+Host:      myproject.dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com
 Port:      5432
 Database:  luppa
 Username:  postgres
@@ -262,7 +262,7 @@ Password:  LuppaDevSecure2025!
 
 **Connection String:**
 ```
-postgresql://postgres:LuppaDevSecure2025!@luppa-dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432/luppa
+postgresql://postgres:LuppaDevSecure2025!@myproject.dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432/luppa
 ```
 
 ---
@@ -279,7 +279,7 @@ ReDoc:         http://54.157.235.159/redoc
 ### **AWS Console:**
 ```
 EC2:  https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#Instances:instanceId=i-0297753c0aa4cde59
-RDS:  https://console.aws.amazon.com/rds/home?region=us-east-1#database:id=luppa-dev-db
+RDS:  https://console.aws.amazon.com/rds/home?region=us-east-1#database:id=myproject.dev-db
 VPC:  https://console.aws.amazon.com/vpc/home?region=us-east-1#vpcs:VpcId=vpc-0634c609d5c85bda8
 ```
 
@@ -316,24 +316,24 @@ terraform destroy
 ```bash
 # El user_data tarda 5-10 min en ejecutarse
 # Conectar y ver logs:
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 tail -f /var/log/user-data.log
 ```
 
 ### **No puedo hacer SSH:**
 ```bash
 # Verificar permisos del key
-ls -la ~/.ssh/luppa-dev-key.pem
+ls -la ~/.ssh/myproject.dev-key.pem
 # Debe ser: -r-------- (400)
 
-chmod 400 ~/.ssh/luppa-dev-key.pem
+chmod 400 ~/.ssh/myproject.dev-key.pem
 ```
 
 ### **RDS no conecta:**
 ```bash
 # Debe estar en "available"
 aws rds describe-db-instances \
-  --db-instance-identifier luppa-dev-db \
+  --db-instance-identifier myproject.dev-db \
   --query 'DBInstances[0].DBInstanceStatus'
 ```
 
@@ -349,7 +349,7 @@ aws ec2 describe-instances \
 
 # RDS
 aws rds describe-db-instances \
-  --db-instance-identifier luppa-dev-db \
+  --db-instance-identifier myproject.dev-db \
   --query 'DBInstances[0].DBInstanceStatus'
 ```
 
@@ -359,6 +359,6 @@ aws rds describe-db-instances \
 
 Ejecuta:
 ```bash
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 ```
 

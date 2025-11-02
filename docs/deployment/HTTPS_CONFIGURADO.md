@@ -8,9 +8,9 @@
 ## 🌐 **Tu API con HTTPS:**
 
 ```
-URL Principal:    https://luppaapi.duckdns.org
-Swagger UI:       https://luppaapi.duckdns.org/docs
-Health Check:     https://luppaapi.duckdns.org/api/v1/health
+URL Principal:    https://myproject.pi.duckdns.org
+Swagger UI:       https://myproject.pi.duckdns.org/docs
+Health Check:     https://myproject.pi.duckdns.org/api/v1/health
 
 Redirección HTTP → HTTPS: ✅ Automática
 ```
@@ -24,7 +24,7 @@ Redirección HTTP → HTTPS: ✅ Automática
 ```dart
 // lib/config/api_config.dart
 class ApiConfig {
-  static const String baseUrl = 'https://luppaapi.duckdns.org';
+  static const String baseUrl = 'https://myproject.pi.duckdns.org';
   static const String apiVersion = 'v1';
 
   static String get apiBaseUrl => '$baseUrl/api/$apiVersion';
@@ -52,7 +52,7 @@ final response = await http.get(
 
 ```
 Emisor:         Let's Encrypt
-Dominio:        luppaapi.duckdns.org
+Dominio:        myproject.pi.duckdns.org
 Válido desde:   19 de Octubre, 2025
 Expira:         17 de Enero, 2026 (90 días)
 Renovación:     Automática (certbot timer)
@@ -68,7 +68,7 @@ Costo:          $0 (GRATIS)
 
 ```bash
 # Ver estado del timer
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 sudo systemctl status certbot.timer
 
 # Debe mostrar:
@@ -101,10 +101,10 @@ Si quieres automatizar la renovación de DuckDNS:
 ```bash
 # Crear cron job para actualizar IP cada día
 # (Por si AWS cambia tu IP)
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 
 # Agregar a crontab
-echo "0 */12 * * * curl 'https://www.duckdns.org/update?domains=luppaapi&token=ebf01e24-27d8-4fb2-823d-584e3cbf2a1a&ip=' >/dev/null 2>&1" | crontab -
+echo "0 */12 * * * curl 'https://www.duckdns.org/update?domains=myproject.pi&token=ebf01e24-27d8-4fb2-823d-584e3cbf2a1a&ip=' >/dev/null 2>&1" | crontab -
 ```
 
 Esto actualiza DuckDNS cada 12 horas automáticamente.
@@ -117,21 +117,21 @@ Esto actualiza DuckDNS cada 12 horas automáticamente.
 
 ```dart
 // Producción/Testing
-static const String baseUrl = 'https://luppaapi.duckdns.org';
+static const String baseUrl = 'https://myproject.pi.duckdns.org';
 
 // Endpoints:
-- https://luppaapi.duckdns.org/api/v1/auth/register
-- https://luppaapi.duckdns.org/api/v1/auth/login
-- https://luppaapi.duckdns.org/api/v1/expenses/from-text
-- https://luppaapi.duckdns.org/api/v1/mobile/expenses
-- https://luppaapi.duckdns.org/api/v1/mobile/expenses/stats
+- https://myproject.pi.duckdns.org/api/v1/auth/register
+- https://myproject.pi.duckdns.org/api/v1/auth/login
+- https://myproject.pi.duckdns.org/api/v1/expenses/from-text
+- https://myproject.pi.duckdns.org/api/v1/expenses
+- https://myproject.pi.duckdns.org/api/v1/expenses/stats
 ```
 
 ### **Para Testing en Navegador:**
 
 ```
-Swagger UI:  https://luppaapi.duckdns.org/docs
-ReDoc:       https://luppaapi.duckdns.org/redoc
+Swagger UI:  https://myproject.pi.duckdns.org/docs
+ReDoc:       https://myproject.pi.duckdns.org/redoc
 ```
 
 ---
@@ -140,7 +140,7 @@ ReDoc:       https://luppaapi.duckdns.org/redoc
 
 | Característica | HTTP (Antes) | HTTPS (Ahora) |
 |----------------|--------------|---------------|
-| **URL** | http://54.157.235.159 | https://luppaapi.duckdns.org |
+| **URL** | http://54.157.235.159 | https://myproject.pi.duckdns.org |
 | **iOS** | ❌ Bloqueado | ✅ Funciona |
 | **Android** | ⚠️ Requiere config | ✅ Funciona |
 | **Seguridad** | ❌ Sin encriptar | ✅ Encriptado |
@@ -170,7 +170,7 @@ ReDoc:       https://luppaapi.duckdns.org/redoc
 
 ```bash
 # Verificar Nginx
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 sudo systemctl status nginx
 
 # Ver logs
@@ -181,7 +181,7 @@ sudo tail -f /var/log/nginx/error.log
 
 ```bash
 # Renovar manualmente
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 sudo certbot renew
 ```
 
@@ -189,7 +189,7 @@ sudo certbot renew
 
 ```bash
 # Actualizar IP manualmente
-curl "https://www.duckdns.org/update?domains=luppaapi&token=ebf01e24-27d8-4fb2-823d-584e3cbf2a1a&ip=54.157.235.159"
+curl "https://www.duckdns.org/update?domains=myproject.pi&token=ebf01e24-27d8-4fb2-823d-584e3cbf2a1a&ip=54.157.235.159"
 ```
 
 ---
@@ -233,7 +233,7 @@ import 'package:http/http.dart' as http;
 
 // Funciona directamente, sin configuración especial
 final response = await http.get(
-  Uri.parse('https://luppaapi.duckdns.org/api/v1/health'),
+  Uri.parse('https://myproject.pi.duckdns.org/api/v1/health'),
 );
 
 // En iOS: ✅ Funciona
@@ -244,7 +244,7 @@ final response = await http.get(
 
 ## 🎯 **Próximos Pasos:**
 
-1. ✅ Abrir Swagger UI: https://luppaapi.duckdns.org/docs
+1. ✅ Abrir Swagger UI: https://myproject.pi.duckdns.org/docs
 2. ✅ Probar desde tu celular
 3. ✅ Integrar con Flutter
 4. ✅ Desarrollar tu app
@@ -253,5 +253,5 @@ final response = await http.get(
 
 **Tu API está lista con HTTPS!** 🎉🔒
 
-**URL:** https://luppaapi.duckdns.org
+**URL:** https://myproject.pi.duckdns.org
 

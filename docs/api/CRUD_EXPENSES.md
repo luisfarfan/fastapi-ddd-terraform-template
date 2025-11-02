@@ -9,11 +9,11 @@
 | Método | Endpoint | Use Case | Descripción |
 |--------|----------|----------|-------------|
 | **POST** | `/expenses/from-text` | CreateExpenseFromText | Crear desde texto con ChatGPT |
-| **GET** | `/mobile/expenses` | GetExpensesWithFilters | Listar con filtros múltiples |
-| **GET** | `/mobile/expenses/{id}` | GetExpenseById | Ver detalles |
-| **PUT** | `/mobile/expenses/{id}` | UpdateExpense | Editar expense |
-| **DELETE** | `/mobile/expenses/{id}` | DeleteExpense | Eliminar expense |
-| **GET** | `/mobile/expenses/stats` | GetExpenseStats | Estadísticas |
+| **GET** | `/expenses` | GetExpensesWithFilters | Listar con filtros múltiples |
+| **GET** | `/expenses/{id}` | GetExpenseById | Ver detalles |
+| **PUT** | `/expenses/{id}` | UpdateExpense | Editar expense |
+| **DELETE** | `/expenses/{id}` | DeleteExpense | Eliminar expense |
+| **GET** | `/expenses/stats` | GetExpenseStats | Estadísticas |
 
 ---
 
@@ -58,7 +58,7 @@ Response: 201 Created
 ### **2. READ - Listar Expenses (con filtros)**
 
 ```bash
-GET /api/v1/mobile/expenses?\
+GET /api/v1/expenses?\
 page=1&\
 page_size=20&\
 category_ids=uuid1&\
@@ -96,7 +96,7 @@ Response: 200 OK
 ### **3. READ - Ver Expense Individual**
 
 ```bash
-GET /api/v1/mobile/expenses/{expense_id}
+GET /api/v1/expenses/{expense_id}
 Authorization: Bearer {token}
 
 Response: 200 OK
@@ -132,7 +132,7 @@ Response: 200 OK
 ### **4. UPDATE - Editar Expense**
 
 ```bash
-PUT /api/v1/mobile/expenses/{expense_id}
+PUT /api/v1/expenses/{expense_id}
 Content-Type: application/json
 Authorization: Bearer {token}
 
@@ -166,7 +166,7 @@ Response: 200 OK
 ### **5. DELETE - Eliminar Expense**
 
 ```bash
-DELETE /api/v1/mobile/expenses/{expense_id}
+DELETE /api/v1/expenses/{expense_id}
 Authorization: Bearer {token}
 
 Response: 204 No Content
@@ -204,7 +204,7 @@ class ExpenseService {
     if (merchantId != null) body['merchant_id'] = merchantId;
 
     final response = await http.put(
-      Uri.parse('$baseUrl/mobile/expenses/$id'),
+      Uri.parse('$baseUrl/expenses/$id'),
       headers: {
         'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
@@ -225,7 +225,7 @@ class ExpenseService {
 
   Future<bool> deleteExpense(String id) async {
     final response = await http.delete(
-      Uri.parse('$baseUrl/mobile/expenses/$id'),
+      Uri.parse('$baseUrl/expenses/$id'),
       headers: {'Authorization': 'Bearer $token'},
     );
 
@@ -430,7 +430,7 @@ EXPENSE_ID=$(curl -X POST http://localhost:8000/api/v1/expenses/from-text \
   | jq -r '.expense.id')
 
 # Update expense
-curl -X PUT http://localhost:8000/api/v1/mobile/expenses/$EXPENSE_ID \
+curl -X PUT http://localhost:8000/api/v1/expenses/$EXPENSE_ID \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -443,7 +443,7 @@ curl -X PUT http://localhost:8000/api/v1/mobile/expenses/$EXPENSE_ID \
 ### **Delete Expense:**
 ```bash
 # Delete expense
-curl -X DELETE http://localhost:8000/api/v1/mobile/expenses/$EXPENSE_ID \
+curl -X DELETE http://localhost:8000/api/v1/expenses/$EXPENSE_ID \
   -H "Authorization: Bearer $TOKEN" \
   -v
 
@@ -482,7 +482,7 @@ curl -X DELETE http://localhost:8000/api/v1/mobile/expenses/$EXPENSE_ID \
 ## 🏛️ **Clean Architecture:**
 
 ```
-PUT /mobile/expenses/{id}
+PUT /expenses/{id}
   ↓
 Endpoint (Presentation)
   ↓

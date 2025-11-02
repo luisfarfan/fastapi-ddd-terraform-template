@@ -9,7 +9,7 @@
 ### **Ir a tu repositorio:**
 
 ```
-https://github.com/luisfarfan/luppa-api/settings/secrets/actions
+https://github.com/luisfarfan/myproject.api/settings/secrets/actions
 ```
 
 O:
@@ -29,7 +29,7 @@ Tu Repo → Settings → Secrets and variables → Actions → New repository se
 
 ```bash
 # En tu terminal Mac:
-cat ~/.ssh/luppa-dev-key.pem
+cat ~/.ssh/myproject.dev-key.pem
 
 # Copiar TODO (incluyendo las líneas BEGIN y END)
 # Algo como:
@@ -65,7 +65,7 @@ MIIEpAIBAAKCAQEA...
 
 **Value:**
 ```
-https://luppaapi.duckdns.org
+https://myproject.pi.duckdns.org
 ```
 
 ---
@@ -105,7 +105,7 @@ git push origin main
 ### **Ir a Actions:**
 
 ```
-https://github.com/luisfarfan/luppa-api/actions
+https://github.com/luisfarfan/myproject.api/actions
 ```
 
 Verás:
@@ -130,7 +130,7 @@ Deploy to AWS EC2  ← Workflow corriendo
 
 ```bash
 # 1. Hacer cambios
-code src/luppa/api/routes/...
+code src/myproject.api/routes/...
 
 # 2. Probar localmente
 make dev
@@ -150,7 +150,7 @@ git push origin main
 #    - Health check
 #    - Notificación de éxito/fallo
 
-# 6. En 3 minutos: https://luppaapi.duckdns.org actualizado ✅
+# 6. En 3 minutos: https://myproject.pi.duckdns.org actualizado ✅
 ```
 
 ---
@@ -178,7 +178,7 @@ GitHub te enviará email si:
 Si quieres hacer deploy SIN hacer push:
 
 ```
-1. Ir a: https://github.com/luisfarfan/luppa-api/actions
+1. Ir a: https://github.com/luisfarfan/myproject.api/actions
 2. Click: "Deploy to AWS EC2"
 3. Click: "Run workflow"
 4. Select branch: main
@@ -210,7 +210,7 @@ Si quieres hacer deploy SIN hacer push:
 ```
 ✗ La API no inició correctamente
 ✓ Ver logs en GitHub Actions
-✓ SSH al EC2: sudo docker logs luppa-api
+✓ SSH al EC2: sudo docker logs myproject.api
 ✓ Verificar .env en EC2
 ```
 

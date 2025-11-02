@@ -23,7 +23,7 @@ ReDoc:         http://54.157.235.159/redoc
 IP Pública:    54.157.235.159
 IP Privada:    10.0.1.153
 Instance ID:   i-0297753c0aa4cde59
-SSH:           ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+SSH:           ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 
 Servicios instalados:
 ✅ Docker (uvicorn running)
@@ -34,7 +34,7 @@ Servicios instalados:
 
 ### **RDS - PostgreSQL:**
 ```
-Endpoint:      luppa-dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432
+Endpoint:      myproject.dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432
 Database:      luppa
 Username:      postgres
 Password:      LuppaDevSecure2025!
@@ -60,7 +60,7 @@ Security:      3 Security Groups configurados
 ✅ 1. Terraform apply (20 recursos en AWS)
 ✅ 2. EC2 auto-setup (Docker, Nginx, Redis)
 ✅ 3. Proyecto copiado al EC2
-✅ 4. Docker image built (luppa:latest)
+✅ 4. Docker image built (myproject.latest)
 ✅ 5. .env configurado con OpenAI API key
 ✅ 6. Extensión citext habilitada
 ✅ 7. Migraciones aplicadas (Alembic)
@@ -76,14 +76,14 @@ Security:      3 Security Groups configurados
 ```bash
 # Health check
 curl http://54.157.235.159/api/v1/health
-# Response: {"status":"healthy","timestamp":"...","service":"luppa-api"}
+# Response: {"status":"healthy","timestamp":"...","service":"myproject.api"}
 
 # Contenedor
 sudo docker ps
 # STATUS: Up X seconds (healthy)
 
 # Logs
-sudo docker logs luppa-api
+sudo docker logs myproject.api
 # INFO: Uvicorn running on http://0.0.0.0:8000
 ```
 
@@ -93,23 +93,23 @@ sudo docker logs luppa-api
 
 ### **Ver logs:**
 ```bash
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
-sudo docker logs -f luppa-api
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
+sudo docker logs -f myproject.api
 ```
 
 ### **Reiniciar API:**
 ```bash
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
-sudo docker restart luppa-api
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
+sudo docker restart myproject.api
 ```
 
 ### **Conectar a PostgreSQL:**
 ```bash
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 
 # Dentro del EC2
 docker run -it --rm postgres:16 psql \
-  postgresql://postgres:LuppaDevSecure2025!@luppa-dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432/luppa
+  postgresql://postgres:LuppaDevSecure2025!@myproject.dev-db.cmj0icaca1yc.us-east-1.rds.amazonaws.com:5432/luppa
 ```
 
 ### **Ver categorías en la BD:**
@@ -162,7 +162,7 @@ POST /api/v1/expenses/from-text
 
 ### **2. Configurar Dominio (opcional):**
 ```
-- Registrar dominio (ej: luppa.app)
+- Registrar dominio (ej: myproject.app)
 - Route 53 → Crear hosted zone
 - A Record → 54.157.235.159
 ```
@@ -170,13 +170,13 @@ POST /api/v1/expenses/from-text
 ### **3. Configurar SSL (opcional):**
 ```bash
 # SSH al EC2
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@54.157.235.159
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@54.157.235.159
 
 # Instalar certbot
 sudo apt-get install -y certbot python3-certbot-nginx
 
 # Obtener certificado (requiere dominio)
-sudo certbot --nginx -d luppa.app
+sudo certbot --nginx -d myproject.app
 ```
 
 ### **4. Monitoreo:**

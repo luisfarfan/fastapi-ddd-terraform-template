@@ -41,10 +41,10 @@ Tu Repo → Settings → Secrets and variables → Actions → New repository se
 #### **Secret 1: EC2_SSH_KEY**
 ```
 Name:  EC2_SSH_KEY
-Value: [Contenido de ~/.ssh/luppa-dev-key.pem]
+Value: [Contenido de ~/.ssh/myproject.dev-key.pem]
 
 # Para obtener el contenido:
-cat ~/.ssh/luppa-dev-key.pem
+cat ~/.ssh/myproject.dev-key.pem
 # Copiar TODO (desde -----BEGIN hasta -----END)
 ```
 
@@ -57,7 +57,7 @@ Value: 54.157.235.159
 #### **Secret 3: API_URL**
 ```
 Name:  API_URL
-Value: https://luppaapi.duckdns.org
+Value: https://myproject.pi.duckdns.org
 ```
 
 ---
@@ -68,7 +68,7 @@ Value: https://luppaapi.duckdns.org
 
 ```bash
 # 1. Hacer cambios
-code src/luppa/...
+code src/myproject....
 
 # 2. Commit y push
 git add .
@@ -76,7 +76,7 @@ git commit -m "feat: nueva funcionalidad"
 git push origin main
 
 # 3. ¡GitHub Actions se encarga del resto!
-# - Ve a: https://github.com/TU_USUARIO/luppa-api/actions
+# - Ve a: https://github.com/TU_USUARIO/myproject.api/actions
 # - Verás el workflow corriendo
 # - Tarda ~3 minutos
 # - ✅ Deploy automático
@@ -131,7 +131,7 @@ GitHub → Actions → Click en el workflow
 ```
 ✗ API no inició correctamente
 ✓ Ver logs en el workflow de GitHub
-✓ SSH al EC2: sudo docker logs luppa-api
+✓ SSH al EC2: sudo docker logs myproject.api
 ```
 
 ### **Error: "Host key verification failed"**

@@ -202,8 +202,8 @@ ec2_public_ip = "54.123.45.67"        ← IP PARA ACCEDER
 ec2_private_ip = "10.0.1.123"
 ec2_instance_id = "i-xxxxx"
 
-db_endpoint = "luppa-dev-db.xxxxx.us-east-1.rds.amazonaws.com:5432"
-db_address = "luppa-dev-db.xxxxx.us-east-1.rds.amazonaws.com"
+db_endpoint = "myproject.dev-db.xxxxx.us-east-1.rds.amazonaws.com:5432"
+db_address = "myproject.dev-db.xxxxx.us-east-1.rds.amazonaws.com"
 
 how_to_connect = <sensitive>  ← Instrucciones completas
 ```
@@ -215,7 +215,7 @@ how_to_connect = <sensitive>  ← Instrucciones completas
 ### **1. Esperar que EC2 termine el setup (5-10 min):**
 ```bash
 # SSH al EC2
-ssh -i ~/.ssh/luppa-dev-key.pem ubuntu@$(terraform output -raw ec2_public_ip)
+ssh -i ~/.ssh/myproject.dev-key.pem ubuntu@$(terraform output -raw ec2_public_ip)
 
 # Ver progreso del setup
 tail -f /var/log/user-data.log
@@ -229,14 +229,14 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY . .
 RUN pip install poetry && poetry install --no-dev
-CMD ["uvicorn", "luppa.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "myproject.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 ### **3. Subir imagen Docker:**
 ```bash
 # Opción A: Build en EC2
-scp -r -i ~/.ssh/luppa-dev-key.pem . ubuntu@IP:/opt/luppa/
-ssh ubuntu@IP "cd /opt/luppa && docker build -t luppa:latest ."
+scp -r -i ~/.ssh/myproject.dev-key.pem . ubuntu@IP:/opt/myproject.
+ssh ubuntu@IP "cd /opt/myproject.&& docker build -t myproject.latest ."
 
 # Opción B: Push a ECR y pull desde EC2
 # (lo configuramos después)
@@ -254,10 +254,10 @@ OPENAI_API_KEY=sk-xxx
 ```bash
 # Dentro del EC2
 docker run -d \
-  --name luppa-api \
+  --name myproject.api \
   -p 8000:8000 \
-  --env-file /opt/luppa/.env \
-  luppa:latest
+  --env-file /opt/myproject..env \
+  myproject.latest
 ```
 
 ### **6. Verificar:**

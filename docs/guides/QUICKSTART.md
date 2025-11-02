@@ -52,7 +52,7 @@ make dev
 Or manually:
 
 ```bash
-poetry run uvicorn luppa.api.main:app --reload
+poetry run uvicorn myproject.api.main:app --reload
 ```
 
 ## 6. Test the API
@@ -191,8 +191,8 @@ make db-init                       # Initialize with sample data
    - Use python-jose and passlib (already included)
 
 3. **Add More Endpoints**
-   - Create new routers in `src/luppa/api/routes/`
-   - Define schemas in `src/luppa/api/schemas/`
+   - Create new routers in `src/myproject.api/routes/`
+   - Define schemas in `src/myproject.api/schemas/`
 
 4. **Deploy**
    - Use Docker for containerization
@@ -209,7 +209,7 @@ export PATH="$HOME/.local/bin:$PATH"
 ### Port 8000 already in use
 ```bash
 # Change port in .env or use different port
-poetry run uvicorn luppa.api.main:app --reload --port 8001
+poetry run uvicorn myproject.api.main:app --reload --port 8001
 ```
 
 ### PostgreSQL connection error

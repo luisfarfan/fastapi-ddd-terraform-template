@@ -353,17 +353,17 @@ Cada repository en su archivo
 # ✅ SÍ importar domain en infrastructure
 
 # Domain
-from luppa.domain.entities.expense import ExpenseEntity  # ✅
+from myproject.domain.entities.expense import ExpenseEntity  # ✅
 
 # Application
-from luppa.domain.repositories.expense_repository import ExpenseRepository  # ✅
+from myproject.domain.repositories.expense_repository import ExpenseRepository  # ✅
 
 # Infrastructure
-from luppa.domain.entities.expense import ExpenseEntity  # ✅
-from luppa.infrastructure.persistence.mappers.expense_mapper import ExpenseMapper  # ✅
+from myproject.domain.entities.expense import ExpenseEntity  # ✅
+from myproject.infrastructure.persistence.mappers.expense_mapper import ExpenseMapper  # ✅
 
 # Presentation
-from luppa.application.use_cases.create_expense_from_text import CreateExpenseFromText  # ✅
+from myproject.application.use_cases.create_expense_from_text import CreateExpenseFromText  # ✅
 ```
 
 ---

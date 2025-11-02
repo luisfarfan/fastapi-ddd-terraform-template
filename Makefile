@@ -36,13 +36,13 @@ clean: ## Clean up generated files
 	rm -f .coverage
 
 run: ## Run the application
-	poetry run python -m luppa.main
+	poetry run python -m myproject.main
 
 dev: ## Run FastAPI development server with hot reload
-	poetry run uvicorn luppa.api.main:app --reload --host 0.0.0.0 --port 8000
+	poetry run uvicorn myproject.api.main:app --reload --host 0.0.0.0 --port 8000
 
 serve: ## Run FastAPI production server
-	poetry run uvicorn luppa.api.main:app --host 0.0.0.0 --port 8000
+	poetry run uvicorn myproject.api.main:app --host 0.0.0.0 --port 8000
 
 db-migrate: ## Create a new migration
 	poetry run alembic revision --autogenerate -m "$(msg)"
@@ -71,6 +71,26 @@ db-seed-categories: ## Seed global categories (run once for all users)
 
 db-seed-currencies: ## Seed supported currencies (PEN, USD, EUR, etc.)
 	poetry run python scripts/seed_currencies.py
+
+db-seed-onboarding: ## Seed onboarding questions (organized in 4 pages)
+	poetry run python scripts/seed_onboarding_questions.py
+
+# Infrastructure destruction commands (⚠️ IRREVERSIBLE)
+terraform-state-list: ## List all Terraform-managed AWS resources
+	cd terraform/environments/dev && terraform state list
+
+terraform-destroy-plan: ## Preview what will be destroyed (dry-run, no changes)
+	cd terraform/environments/dev && terraform plan -destroy
+
+terraform-destroy: ## Destroy ALL AWS infrastructure (⚠️ IRREVERSIBLE - deletes EVERYTHING)
+	@echo "⚠️  WARNING: This will delete ALL AWS resources!"
+	@echo "Including: EC2, RDS, VPC, all data, everything!"
+	@echo "Make sure you have backups if needed."
+	@read -p "Type 'yes' to continue: " confirm && [ "$$confirm" = "yes" ] || exit 1
+	cd terraform/environments/dev && terraform destroy
+
+terraform-destroy-auto: ## Destroy infrastructure without confirmation (⚠️ DANGER - use only if sure)
+	cd terraform/environments/dev && terraform destroy -auto-approve
 
 pre-commit: ## Install pre-commit hooks
 	poetry run pre-commit install

@@ -115,7 +115,7 @@
 ## 📊 **Estructura del Proyecto**
 
 ```
-luppa/
+myproject.
 ├── README.md                    ← Inicio
 ├── SESION_RESUMEN.md           ← Resumen ejecutivo
 │

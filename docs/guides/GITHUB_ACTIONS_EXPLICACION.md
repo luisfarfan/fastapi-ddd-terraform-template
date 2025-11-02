@@ -89,7 +89,7 @@ git push origin main
 
 ```bash
 # Editas una ruta de API
-code src/luppa/api/routes/expenses.py
+code src/myproject.api/routes/expenses.py
 
 git add src/
 git commit -m "feat: mejorar endpoint de expenses"
@@ -145,7 +145,7 @@ Si quieres forzar un deploy sin hacer cambios en código:
 ### **Opción A: Desde GitHub UI**
 
 ```
-1. Ir a: https://github.com/luisfarfan/luppa-api/actions
+1. Ir a: https://github.com/luisfarfan/myproject.api/actions
 2. Sidebar → "Deploy to AWS EC2"
 3. Click "Run workflow"
 4. Select branch: main
@@ -206,7 +206,7 @@ git push origin main
 ✅ Solo sube la documentación organizada
 
 # Para ver:
-https://github.com/luisfarfan/luppa-api/actions
+https://github.com/luisfarfan/myproject.api/actions
 # Verás: "No workflow runs yet" (normal)
 ```
 

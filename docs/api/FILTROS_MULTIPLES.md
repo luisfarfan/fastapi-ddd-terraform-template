@@ -8,14 +8,14 @@
 
 ### **Antes (Filtro Simple):**
 ```bash
-GET /mobile/expenses?category_id=uuid1&merchant_id=uuid2
+GET /expenses?category_id=uuid1&merchant_id=uuid2
 
 Limitación: Solo 1 categoría y 1 merchant
 ```
 
 ### **Ahora (Filtros Múltiples):**
 ```bash
-GET /mobile/expenses?category_ids=uuid1&category_ids=uuid2&merchant_ids=uuid3&merchant_ids=uuid4
+GET /expenses?category_ids=uuid1&category_ids=uuid2&merchant_ids=uuid3&merchant_ids=uuid4
 
 Ventaja: Múltiples categorías Y múltiples merchants ✅
 ```
@@ -24,7 +24,7 @@ Ventaja: Múltiples categorías Y múltiples merchants ✅
 
 ## 📡 **API Endpoint**
 
-### **GET /api/v1/mobile/expenses**
+### **GET /api/v1/expenses**
 
 **Query Parameters:**
 
@@ -52,7 +52,7 @@ Ventaja: Múltiples categorías Y múltiples merchants ✅
 
 ```bash
 # Ver gastos de "Comida" Y "Transporte" Y "Salud"
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses?\
+curl -X GET "http://localhost:8000/api/v1/expenses?\
 category_ids=uuid-comida&\
 category_ids=uuid-transporte&\
 category_ids=uuid-salud" \
@@ -65,7 +65,7 @@ category_ids=uuid-salud" \
 
 ```bash
 # Ver gastos en "Wong" O "Metro" O "Plaza Vea"
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses?\
+curl -X GET "http://localhost:8000/api/v1/expenses?\
 merchant_ids=uuid-wong&\
 merchant_ids=uuid-metro&\
 merchant_ids=uuid-plaza-vea" \
@@ -81,7 +81,7 @@ merchant_ids=uuid-plaza-vea" \
 # - Fecha: Octubre 2025
 # - Monto: Entre 20 y 100 soles
 
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses?\
+curl -X GET "http://localhost:8000/api/v1/expenses?\
 category_ids=uuid-comida&\
 category_ids=uuid-entretenimiento&\
 merchant_ids=uuid-pardos&\
@@ -99,7 +99,7 @@ max_amount=100" \
 # Gastos del último mes en supermercados
 # (Wong, Metro, Plaza Vea, Tottus)
 
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses?\
+curl -X GET "http://localhost:8000/api/v1/expenses?\
 merchant_ids=uuid-wong&\
 merchant_ids=uuid-metro&\
 merchant_ids=uuid-plaza-vea&\
@@ -250,7 +250,7 @@ class ExpenseService {
     }
 
     // Build URI with array parameters
-    final uri = Uri.parse('$baseUrl/mobile/expenses');
+    final uri = Uri.parse('$baseUrl/expenses');
     final uriWithParams = uri.replace(
       queryParameters: queryParams.map(
         (key, value) => MapEntry(
@@ -455,7 +455,7 @@ class _AdvancedFilterScreenState extends State<AdvancedFilterScreen> {
 ### **Caso 1: Ver Gastos de Comida + Entretenimiento**
 
 ```bash
-GET /mobile/expenses?\
+GET /expenses?\
 category_ids=uuid-comida&\
 category_ids=uuid-entretenimiento
 
@@ -467,7 +467,7 @@ category_ids=uuid-entretenimiento
 ### **Caso 2: Ver Gastos en Supermercados**
 
 ```bash
-GET /mobile/expenses?\
+GET /expenses?\
 merchant_ids=uuid-wong&\
 merchant_ids=uuid-metro&\
 merchant_ids=uuid-plaza-vea&\
@@ -482,7 +482,7 @@ merchant_ids=uuid-tottus
 # Categorías esenciales: Comida + Transporte + Salud
 # Último mes
 
-GET /mobile/expenses?\
+GET /expenses?\
 category_ids=uuid-comida&\
 category_ids=uuid-transporte&\
 category_ids=uuid-salud&\
@@ -497,7 +497,7 @@ end_date=2025-10-20
 ```bash
 # Categorías de ocio: Entretenimiento + Restaurantes + Delivery
 
-GET /mobile/expenses?\
+GET /expenses?\
 category_ids=uuid-entretenimiento&\
 category_ids=uuid-restaurantes&\
 category_ids=uuid-delivery&\
@@ -626,7 +626,7 @@ TRANSPORTE_ID=$(curl -H "Authorization: Bearer $TOKEN" \
   http://localhost:8000/api/v1/categories | jq -r '.categories[] | select(.name=="Transporte") | .id')
 
 # Filter by multiple categories
-curl -X GET "http://localhost:8000/api/v1/mobile/expenses?\
+curl -X GET "http://localhost:8000/api/v1/expenses?\
 category_ids=$COMIDA_ID&\
 category_ids=$TRANSPORTE_ID" \
   -H "Authorization: Bearer $TOKEN" | jq '.total'

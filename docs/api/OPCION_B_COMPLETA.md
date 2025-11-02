@@ -190,7 +190,7 @@ Ejecuta `make db-current` para verificar.
 ## 📁 **Archivos Creados:**
 
 ```
-src/luppa/db/models/
+src/myproject.db/models/
 └── audio_message.py          🆕 Modelo completo de audio
 
 scripts/
@@ -231,13 +231,13 @@ asyncio.run(seed_categories_for_user('tu-user-uuid-aqui'))
 ### **2. Ver Tablas Creadas:**
 
 ```bash
-docker exec luppa_postgres psql -U postgres -d luppa -c "\dt"
+docker exec myproject.postgres psql -U postgres -d myproject.-c "\dt"
 ```
 
 ### **3. Ver Estructura de audio_messages:**
 
 ```bash
-docker exec luppa_postgres psql -U postgres -d luppa -c "\d audio_messages"
+docker exec myproject.postgres psql -U postgres -d myproject.-c "\d audio_messages"
 ```
 
 ---

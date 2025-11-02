@@ -96,7 +96,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **AI:** OpenAI GPT-4o-mini + Whisper
 - **Infrastructure:** AWS (EC2 t2.micro + RDS db.t3.micro)
 - **SSL:** Let's Encrypt (free)
-- **Domain:** luppaapi.duckdns.org
+- **Domain:** myproject.pi.duckdns.org
 
 ---
 
@@ -122,7 +122,7 @@ git push origin v1.0.1
 
 ```bash
 # In code
-curl https://luppaapi.duckdns.org/api/v1/version
+curl https://myproject.pi.duckdns.org/api/v1/version
 
 # Git tags
 git describe --tags
@@ -130,6 +130,6 @@ git describe --tags
 
 ---
 
-[Unreleased]: https://github.com/luisfarfan/luppa-api/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/luisfarfan/luppa-api/releases/tag/v1.0.0
+[Unreleased]: https://github.com/luisfarfan/myproject.api/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/luisfarfan/myproject.api/releases/tag/v1.0.0
 

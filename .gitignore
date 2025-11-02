@@ -230,3 +230,7 @@ app.log
 error.log
 access.log
 
+
+# Terraform
+terraform.tfstate
+terraform.tfstate.backup

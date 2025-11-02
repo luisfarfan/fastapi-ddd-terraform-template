@@ -390,7 +390,7 @@ async def test_create_expense_from_text_mock(monkeypatch):
         }
     
     monkeypatch.setattr(
-        "luppa.services.openai_service.extract_expense_data_from_text",
+        "myproject.services.openai_service.extract_expense_data_from_text",
         mock_extract
     )
     

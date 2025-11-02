@@ -1,10 +1,10 @@
-# 🎯 Luppa - Personal Finance API with AI
+# 🎯 myproject - Personal Finance API with AI
 
 > **Backend API para gestión de finanzas personales con inteligencia artificial**
 > Procesa gastos desde texto natural usando ChatGPT, con soporte para jerga peruana.
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/luisfarfan/luppa-api/releases)
-[![Deploy](https://img.shields.io/badge/deploy-automated-success.svg)](https://github.com/luisfarfan/luppa-api/actions)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/luisfarfan/myproject-api/releases)
+[![Deploy](https://img.shields.io/badge/deploy-automated-success.svg)](https://github.com/luisfarfan/myproject-api/actions)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 
@@ -13,10 +13,10 @@
 ## 🌐 **API en Producción**
 
 ```
-Base URL:     https://luppaapi.duckdns.org
-Swagger UI:   https://luppaapi.duckdns.org/docs
-Health:       https://luppaapi.duckdns.org/api/v1/health
-Version:      https://luppaapi.duckdns.org/api/v1/version
+Base URL:     https://myprojectapi.duckdns.org
+Swagger UI:   https://myprojectapi.duckdns.org/docs
+Health:       https://myprojectapi.duckdns.org/api/v1/health
+Version:      https://myprojectapi.duckdns.org/api/v1/version
 ```
 
 ---
@@ -63,8 +63,8 @@ Version:      https://luppaapi.duckdns.org/api/v1/version
 ### **1. Clonar el Repositorio**
 
 ```bash
-git clone git@github.com-personal:luisfarfan/luppa-api.git
-cd luppa-api
+git clone git@github.com-personal:luisfarfan/myproject-api.git
+cd myproject-api
 ```
 
 ### **2. Instalar Dependencias**
@@ -237,7 +237,7 @@ make dev
 └────────────────┬────────────────────────────┘
                  ↓ HTTPS
 ┌─────────────────────────────────────────────┐
-│  luppaapi.duckdns.org                       │
+│  myprojectapi.duckdns.org                       │
 │  Let's Encrypt SSL                          │
 └────────────────┬────────────────────────────┘
                  ↓
@@ -422,8 +422,8 @@ git push origin main
 ## 📁 **Estructura del Proyecto**
 
 ```
-luppa/
-├── src/luppa/              # Código fuente
+myproject/
+├── src/myproject/              # Código fuente
 │   ├── api/                # FastAPI application
 │   │   ├── routes/         # Endpoints (auth, users, expenses, etc.)
 │   │   └── schemas/        # Pydantic models
@@ -460,7 +460,7 @@ luppa/
 ### **Crear Gasto desde Texto:**
 
 ```bash
-curl -X POST https://luppaapi.duckdns.org/api/v1/expenses/from-text \
+curl -X POST https://myprojectapi.duckdns.org/api/v1/expenses/from-text \
   -H "Authorization: Bearer {token}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -473,10 +473,10 @@ curl -X POST https://luppaapi.duckdns.org/api/v1/expenses/from-text \
 # - "pollo a la brasa" → Categoría específica (por alias)
 ```
 
-### **Listar Gastos (Mobile):**
+### **Listar Gastos:**
 
 ```bash
-curl https://luppaapi.duckdns.org/api/v1/mobile/expenses?page=1&page_size=20 \
+curl https://myprojectapi.duckdns.org/api/v1/expenses?page=1&page_size=20 \
   -H "Authorization: Bearer {token}"
 
 # Response:
@@ -488,7 +488,7 @@ curl https://luppaapi.duckdns.org/api/v1/mobile/expenses?page=1&page_size=20 \
 ### **Estadísticas (Dashboard):**
 
 ```bash
-curl https://luppaapi.duckdns.org/api/v1/mobile/expenses/stats?days=30 \
+curl https://myprojectapi.duckdns.org/api/v1/expenses/stats?days=30 \
   -H "Authorization: Bearer {token}"
 
 # Response:
@@ -559,7 +559,7 @@ chore: mantenimiento
 
 - **Email:** lucho.farfan9@gmail.com
 - **GitHub:** [@luisfarfan](https://github.com/luisfarfan)
-- **API:** https://luppaapi.duckdns.org
+- **API:** https://myprojectapi.duckdns.org
 
 ---
 
